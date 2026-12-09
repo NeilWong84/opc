@@ -387,7 +387,7 @@ class _ApiFilePageState extends State<ApiFilePage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final s = l10n(context);
     return OpcPage(
-      title: _file?.name ?? s.apiFilePreview,
+      title: s.apiFilePreview,
       actions: [
         IconButton(
           tooltip: s.apiRefresh,
@@ -406,6 +406,12 @@ class _ApiFilePageState extends State<ApiFilePage> with WidgetsBindingObserver {
                   PrimaryButton(label: s.apiRetry, onPressed: _load),
                 ],
                 if (_error == null && _file != null) ...[
+                  SelectableText(
+                    _file!.name,
+                    key: const Key('api-file-full-name'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const Gap(12),
                   if (_previewError != null)
                     InfoNote(s.filePreviewFailed, warning: true)
                   else if (_preview != null)
@@ -424,11 +430,14 @@ class _ApiFilePageState extends State<ApiFilePage> with WidgetsBindingObserver {
 
   Widget _previewContent(BuildContext context, RemotePreview preview) {
     final s = l10n(context);
+    final previewHeight = (MediaQuery.sizeOf(context).height * .6)
+        .clamp(160.0, 440.0)
+        .toDouble();
     if (_pdfPage != null) {
       return Column(
         children: [
           SizedBox(
-            height: 440,
+            height: previewHeight,
             child: InteractiveViewer(
               key: ValueKey('pdf-page-$_page'),
               minScale: .5,
@@ -440,8 +449,11 @@ class _ApiFilePageState extends State<ApiFilePage> with WidgetsBindingObserver {
             ),
           ),
           const Gap(10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               IconButton(
                 key: const Key('pdf-previous'),
@@ -451,7 +463,7 @@ class _ApiFilePageState extends State<ApiFilePage> with WidgetsBindingObserver {
                     : null,
                 icon: const Icon(Icons.chevron_left),
               ),
-              Flexible(child: Text('${_page + 1} / ${_pdf.pages}')),
+              Text('${_page + 1} / ${_pdf.pages}'),
               IconButton(
                 key: const Key('pdf-next'),
                 tooltip: s.previewNext,
@@ -468,7 +480,7 @@ class _ApiFilePageState extends State<ApiFilePage> with WidgetsBindingObserver {
     }
     if (preview.mediaType.startsWith('image/') && preview.bytes != null) {
       return SizedBox(
-        height: 420,
+        height: previewHeight,
         child: InteractiveViewer(
           minScale: 0.5,
           maxScale: 5,

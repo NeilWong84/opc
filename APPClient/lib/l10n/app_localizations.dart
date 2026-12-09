@@ -341,7 +341,7 @@ abstract class AppLocalizations {
   /// No description provided for @apiConsultNotice.
   ///
   /// In ja, this message translates to:
-  /// **'問い合わせでは案件の受注や協業は確定しません。合意済みの関係を運営が記録します。'**
+  /// **'問い合わせでは受注や協業は確定しません。お客様が協業提案を確認した後、提案した担当者が受注を確定します。'**
   String get apiConsultNotice;
 
   /// No description provided for @apiDelivery.
@@ -817,6 +817,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'取り下げ済み'**
   String get apiWithdrawn;
+
+  /// No description provided for @apiIntakeStopped.
+  ///
+  /// In ja, this message translates to:
+  /// **'受付停止'**
+  String get apiIntakeStopped;
+
+  /// No description provided for @apiIntakeStopReason.
+  ///
+  /// In ja, this message translates to:
+  /// **'受付停止の理由：{reason}'**
+  String apiIntakeStopReason(String reason);
+
+  /// No description provided for @apiIntakeRestored.
+  ///
+  /// In ja, this message translates to:
+  /// **'受付再開'**
+  String get apiIntakeRestored;
 
   /// No description provided for @apiRejected.
   ///
@@ -2474,6 +2492,276 @@ abstract class AppLocalizations {
   /// **'再生速度'**
   String get mediaSpeed;
 
+  /// No description provided for @flowDashboardTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'業務データと進行状況'**
+  String get flowDashboardTitle;
+
+  /// No description provided for @flowResponsibilityTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'対応担当別の内訳'**
+  String get flowResponsibilityTitle;
+
+  /// No description provided for @flowPipelineTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'ステータス別の件数'**
+  String get flowPipelineTitle;
+
+  /// No description provided for @flowPipelineTapHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'各項目をタップすると一覧を表示します'**
+  String get flowPipelineTapHint;
+
+  /// No description provided for @flowFilterAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get flowFilterAll;
+
+  /// No description provided for @flowWaitingClaim.
+  ///
+  /// In ja, this message translates to:
+  /// **'承接待ち'**
+  String get flowWaitingClaim;
+
+  /// No description provided for @flowObjectRequest.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼段階'**
+  String get flowObjectRequest;
+
+  /// No description provided for @flowObjectProject.
+  ///
+  /// In ja, this message translates to:
+  /// **'進行案件'**
+  String get flowObjectProject;
+
+  /// No description provided for @flowObjectProposal.
+  ///
+  /// In ja, this message translates to:
+  /// **'相談・提案中'**
+  String get flowObjectProposal;
+
+  /// No description provided for @flowStepIntake.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼受付'**
+  String get flowStepIntake;
+
+  /// No description provided for @flowStepReviewPublish.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重審査・公開'**
+  String get flowStepReviewPublish;
+
+  /// No description provided for @flowStepClaim.
+  ///
+  /// In ja, this message translates to:
+  /// **'承接・立項'**
+  String get flowStepClaim;
+
+  /// No description provided for @flowStepMilestones.
+  ///
+  /// In ja, this message translates to:
+  /// **'4段階履行'**
+  String get flowStepMilestones;
+
+  /// No description provided for @flowStepFinalDelivery.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終検査・納品'**
+  String get flowStepFinalDelivery;
+
+  /// No description provided for @flowStepAcceptance.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終検収'**
+  String get flowStepAcceptance;
+
+  /// No description provided for @flowLifecycleTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在の業務プロセス'**
+  String get flowLifecycleTitle;
+
+  /// No description provided for @flowDualReviewTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重審査と公開状況'**
+  String get flowDualReviewTitle;
+
+  /// No description provided for @flowDualReviewTech.
+  ///
+  /// In ja, this message translates to:
+  /// **'技術要件整理'**
+  String get flowDualReviewTech;
+
+  /// No description provided for @flowDualReviewCompliance.
+  ///
+  /// In ja, this message translates to:
+  /// **'適合性審査'**
+  String get flowDualReviewCompliance;
+
+  /// No description provided for @flowDualReviewPublish.
+  ///
+  /// In ja, this message translates to:
+  /// **'案件一覧への公開'**
+  String get flowDualReviewPublish;
+
+  /// No description provided for @flowDualReviewApproved.
+  ///
+  /// In ja, this message translates to:
+  /// **'承認済み'**
+  String get flowDualReviewApproved;
+
+  /// No description provided for @flowDualReviewPending.
+  ///
+  /// In ja, this message translates to:
+  /// **'審査中'**
+  String get flowDualReviewPending;
+
+  /// No description provided for @flowDualReviewPublished.
+  ///
+  /// In ja, this message translates to:
+  /// **'公開済み・承接待ち'**
+  String get flowDualReviewPublished;
+
+  /// No description provided for @flowDualReviewReadyToPublish.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重審査通過・公開待ち'**
+  String get flowDualReviewReadyToPublish;
+
+  /// No description provided for @flowDualReviewNotPublished.
+  ///
+  /// In ja, this message translates to:
+  /// **'未公開'**
+  String get flowDualReviewNotPublished;
+
+  /// No description provided for @flowDualReviewNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'同一の有効版で両審査を通過し、管理側が明示的に公開すると案件一覧に表示されます。'**
+  String get flowDualReviewNote;
+
+  /// No description provided for @flowEditModeFull.
+  ///
+  /// In ja, this message translates to:
+  /// **'立項前のため、内容・日程・非公開資料を全体修正できます。再提出すると旧公開は無効になり再審査となります。'**
+  String get flowEditModeFull;
+
+  /// No description provided for @flowEditModeSchedule.
+  ///
+  /// In ja, this message translates to:
+  /// **'立項済みのため、希望完了日・4段階計画日・非公開資料のみ更新できます。合意済み範囲や契約期限は変更されません。'**
+  String get flowEditModeSchedule;
+
+  /// No description provided for @flowScheduleOnTime.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定内提出（計画 {plan}）'**
+  String flowScheduleOnTime(String plan);
+
+  /// No description provided for @flowScheduleLate.
+  ///
+  /// In ja, this message translates to:
+  /// **'計画日超過で提出（計画 {plan}）'**
+  String flowScheduleLate(String plan);
+
+  /// No description provided for @flowScheduleConfirmNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'顧客確認日時は個別に記録され、確認待ち時間は担当者の遅延として扱われません。'**
+  String get flowScheduleConfirmNote;
+
+  /// No description provided for @flowStageConfirmedSummary.
+  ///
+  /// In ja, this message translates to:
+  /// **'4段階中 {confirmed} 段階が有効確認済み'**
+  String flowStageConfirmedSummary(int confirmed);
+
+  /// No description provided for @flowProviderWorkbenchTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'担当者ワークベンチ'**
+  String get flowProviderWorkbenchTitle;
+
+  /// No description provided for @flowProviderAuthBadge.
+  ///
+  /// In ja, this message translates to:
+  /// **'内部認可アカウント（正式認定とは別管理）'**
+  String get flowProviderAuthBadge;
+
+  /// No description provided for @flowProviderHallCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'公開中の承接可能案件：{count} 件'**
+  String flowProviderHallCount(int count);
+
+  /// No description provided for @flowProviderWaitingCustomer.
+  ///
+  /// In ja, this message translates to:
+  /// **'顧客待ち'**
+  String get flowProviderWaitingCustomer;
+
+  /// No description provided for @flowProviderWaitingAdmin.
+  ///
+  /// In ja, this message translates to:
+  /// **'運営待ち'**
+  String get flowProviderWaitingAdmin;
+
+  /// No description provided for @flowProviderHallFilterRef.
+  ///
+  /// In ja, this message translates to:
+  /// **'参考資料ありのみ'**
+  String get flowProviderHallFilterRef;
+
+  /// No description provided for @flowProviderRefCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'公開参考資料 {count} 件'**
+  String flowProviderRefCount(int count);
+
+  /// No description provided for @flowProviderNoActiveProjects.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在進行中の案件はありません'**
+  String get flowProviderNoActiveProjects;
+
+  /// No description provided for @flowTotalCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'計 {count} 件'**
+  String flowTotalCount(int count);
+
+  /// No description provided for @flowCountUnit.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 件'**
+  String flowCountUnit(int count);
+
+  /// No description provided for @apiNavProjects.
+  ///
+  /// In ja, this message translates to:
+  /// **'案件'**
+  String get apiNavProjects;
+
+  /// No description provided for @apiNavMessages.
+  ///
+  /// In ja, this message translates to:
+  /// **'やり取り'**
+  String get apiNavMessages;
+
+  /// No description provided for @apiNavProfile.
+  ///
+  /// In ja, this message translates to:
+  /// **'個人設定'**
+  String get apiNavProfile;
+
   /// No description provided for @homeIntro.
   ///
   /// In ja, this message translates to:
@@ -3830,6 +4118,378 @@ abstract class AppLocalizations {
   /// **'確認済みの対象範囲：バージョン {version}'**
   String projectConfirmedScope(int version);
 
+  /// No description provided for @phaseTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'4段階の成果と確認'**
+  String get phaseTitle;
+
+  /// No description provided for @phaseEntry.
+  ///
+  /// In ja, this message translates to:
+  /// **'4段階の進捗を表示'**
+  String get phaseEntry;
+
+  /// No description provided for @phasePrototype.
+  ///
+  /// In ja, this message translates to:
+  /// **'プロトタイプ納品'**
+  String get phasePrototype;
+
+  /// No description provided for @phaseFirstTest.
+  ///
+  /// In ja, this message translates to:
+  /// **'初回テスト納品'**
+  String get phaseFirstTest;
+
+  /// No description provided for @phaseIntegration.
+  ///
+  /// In ja, this message translates to:
+  /// **'結合版納品'**
+  String get phaseIntegration;
+
+  /// No description provided for @phaseLaunchTest.
+  ///
+  /// In ja, this message translates to:
+  /// **'リリース前テスト'**
+  String get phaseLaunchTest;
+
+  /// No description provided for @phaseNotStarted.
+  ///
+  /// In ja, this message translates to:
+  /// **'未着手'**
+  String get phaseNotStarted;
+
+  /// No description provided for @phaseInProgress.
+  ///
+  /// In ja, this message translates to:
+  /// **'進行中'**
+  String get phaseInProgress;
+
+  /// No description provided for @phasePending.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼者の確認待ち'**
+  String get phasePending;
+
+  /// No description provided for @phaseRevision.
+  ///
+  /// In ja, this message translates to:
+  /// **'修正中'**
+  String get phaseRevision;
+
+  /// No description provided for @phaseCompleted.
+  ///
+  /// In ja, this message translates to:
+  /// **'完了'**
+  String get phaseCompleted;
+
+  /// No description provided for @phaseConfirmedCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の有効な確認済み'**
+  String get phaseConfirmedCount;
+
+  /// No description provided for @phaseLegacy.
+  ///
+  /// In ja, this message translates to:
+  /// **'既存プロジェクトは従来の納品手順を継続します。段階の開始・成果・確認履歴は補完していません。'**
+  String get phaseLegacy;
+
+  /// No description provided for @phaseFlowHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'準備は並行して進められます。前段階を依頼者が確認した後、次段階を正式提出できます。4段階の完了後も最終納品と全体検収が必要です。'**
+  String get phaseFlowHint;
+
+  /// No description provided for @phaseStart.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階を開始'**
+  String get phaseStart;
+
+  /// No description provided for @phaseSubmit.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の成果を提出'**
+  String get phaseSubmit;
+
+  /// No description provided for @phaseConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'この版の成果を確認'**
+  String get phaseConfirm;
+
+  /// No description provided for @phaseReturn.
+  ///
+  /// In ja, this message translates to:
+  /// **'修正を依頼'**
+  String get phaseReturn;
+
+  /// No description provided for @phaseWithdraw.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認待ちの版を取り下げ'**
+  String get phaseWithdraw;
+
+  /// No description provided for @phaseReason.
+  ///
+  /// In ja, this message translates to:
+  /// **'具体的な理由・修正内容'**
+  String get phaseReason;
+
+  /// No description provided for @phaseDecisionWarning.
+  ///
+  /// In ja, this message translates to:
+  /// **'固定版と資料をご確認ください。この確認は当該段階の完了を意味し、最終的な全体検収ではありません。'**
+  String get phaseDecisionWarning;
+
+  /// No description provided for @phaseVersion.
+  ///
+  /// In ja, this message translates to:
+  /// **'成果の版'**
+  String get phaseVersion;
+
+  /// No description provided for @phaseArtifactVersion.
+  ///
+  /// In ja, this message translates to:
+  /// **'固定成果の識別子'**
+  String get phaseArtifactVersion;
+
+  /// No description provided for @phaseSummary.
+  ///
+  /// In ja, this message translates to:
+  /// **'今回の成果・指摘への対応'**
+  String get phaseSummary;
+
+  /// No description provided for @phaseInstructions.
+  ///
+  /// In ja, this message translates to:
+  /// **'閲覧・確認手順'**
+  String get phaseInstructions;
+
+  /// No description provided for @phaseRepository.
+  ///
+  /// In ja, this message translates to:
+  /// **'ソースリポジトリのHTTPS URL（任意）'**
+  String get phaseRepository;
+
+  /// No description provided for @phaseCommit.
+  ///
+  /// In ja, this message translates to:
+  /// **'完全な固定コミットID'**
+  String get phaseCommit;
+
+  /// No description provided for @phaseHistory.
+  ///
+  /// In ja, this message translates to:
+  /// **'成果の版履歴'**
+  String get phaseHistory;
+
+  /// No description provided for @phaseTimeline.
+  ///
+  /// In ja, this message translates to:
+  /// **'実際の操作履歴'**
+  String get phaseTimeline;
+
+  /// No description provided for @phasePlan.
+  ///
+  /// In ja, this message translates to:
+  /// **'提出予定日'**
+  String get phasePlan;
+
+  /// No description provided for @phaseStartedAt.
+  ///
+  /// In ja, this message translates to:
+  /// **'実際の開始'**
+  String get phaseStartedAt;
+
+  /// No description provided for @phaseSubmittedAt.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式提出'**
+  String get phaseSubmittedAt;
+
+  /// No description provided for @phaseConfirmedAt.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼者の確認'**
+  String get phaseConfirmedAt;
+
+  /// No description provided for @phaseOnTime.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定内に提出済み。依頼者の確認日時は別途記録します'**
+  String get phaseOnTime;
+
+  /// No description provided for @phaseUnavailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の資料を現在利用できません。対応後に再確認してください'**
+  String get phaseUnavailable;
+
+  /// No description provided for @phaseStale.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在の合意・担当・資料が変更されています。再提出と確認が必要です'**
+  String get phaseStale;
+
+  /// No description provided for @phaseFinalReady.
+  ///
+  /// In ja, this message translates to:
+  /// **'4段階の有効な確認が揃い、最終納品を準備できます'**
+  String get phaseFinalReady;
+
+  /// No description provided for @phaseFinalBlocked.
+  ///
+  /// In ja, this message translates to:
+  /// **'4段階の有効な確認が未完了のため、最終納品を提出できません'**
+  String get phaseFinalBlocked;
+
+  /// No description provided for @phasePreviousRequired.
+  ///
+  /// In ja, this message translates to:
+  /// **'前段階の依頼者確認を完了してください'**
+  String get phasePreviousRequired;
+
+  /// No description provided for @phaseFilesReady.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式提出するファイルはアップロードと安全確認の完了が必要です'**
+  String get phaseFilesReady;
+
+  /// No description provided for @phaseEventStarted.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階を開始'**
+  String get phaseEventStarted;
+
+  /// No description provided for @phaseEventSubmitted.
+  ///
+  /// In ja, this message translates to:
+  /// **'成果を正式提出'**
+  String get phaseEventSubmitted;
+
+  /// No description provided for @phaseEventConfirmed.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼者が成果を確認'**
+  String get phaseEventConfirmed;
+
+  /// No description provided for @phaseEventReturned.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼者が修正を依頼'**
+  String get phaseEventReturned;
+
+  /// No description provided for @phaseEventWithdrawn.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在の提出を取り下げ'**
+  String get phaseEventWithdrawn;
+
+  /// No description provided for @phaseEventReopened.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更確認により再開'**
+  String get phaseEventReopened;
+
+  /// No description provided for @phaseProvider.
+  ///
+  /// In ja, this message translates to:
+  /// **'担当者'**
+  String get phaseProvider;
+
+  /// No description provided for @phaseCustomer.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼者'**
+  String get phaseCustomer;
+
+  /// No description provided for @phaseServerUnavailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在のサービスでは段階記録を読み取れません。後で更新してください'**
+  String get phaseServerUnavailable;
+
+  /// No description provided for @phaseNoHistory.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式な成果提出・依頼者判断はまだありません'**
+  String get phaseNoHistory;
+
+  /// No description provided for @phaseProposeChange.
+  ///
+  /// In ja, this message translates to:
+  /// **'工程の再開を提案'**
+  String get phaseProposeChange;
+
+  /// No description provided for @phaseAffectedStages.
+  ///
+  /// In ja, this message translates to:
+  /// **'影響を受ける工程'**
+  String get phaseAffectedStages;
+
+  /// No description provided for @phaseChooseAffected.
+  ///
+  /// In ja, this message translates to:
+  /// **'開始済みの工程を選択してください。完了済みの工程を1つ以上含めてください'**
+  String get phaseChooseAffected;
+
+  /// No description provided for @phaseChangeReason.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更理由'**
+  String get phaseChangeReason;
+
+  /// No description provided for @phaseChangePending.
+  ///
+  /// In ja, this message translates to:
+  /// **'工程変更はお客様の確認待ちです。最終納品はまだ提出できません'**
+  String get phaseChangePending;
+
+  /// No description provided for @phaseApproveChange.
+  ///
+  /// In ja, this message translates to:
+  /// **'影響範囲を確認して再開'**
+  String get phaseApproveChange;
+
+  /// No description provided for @phaseRejectChange.
+  ///
+  /// In ja, this message translates to:
+  /// **'今回の変更を却下'**
+  String get phaseRejectChange;
+
+  /// No description provided for @phaseChangeApproved.
+  ///
+  /// In ja, this message translates to:
+  /// **'お客様が再開を承認済み'**
+  String get phaseChangeApproved;
+
+  /// No description provided for @phaseChangeRejected.
+  ///
+  /// In ja, this message translates to:
+  /// **'お客様が却下済み'**
+  String get phaseChangeRejected;
+
+  /// No description provided for @phaseChangeSuperseded.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい提案に置き換え済み'**
+  String get phaseChangeSuperseded;
+
+  /// No description provided for @phaseChangeWarning.
+  ///
+  /// In ja, this message translates to:
+  /// **'選択した工程のみを再開します。影響のない工程の確認は維持し、過去の成果と判断は履歴に残ります。'**
+  String get phaseChangeWarning;
+
+  /// No description provided for @phaseReadOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在のプロジェクト状態では工程の成果と履歴のみ閲覧できます'**
+  String get phaseReadOnly;
+
   /// No description provided for @refTitle.
   ///
   /// In ja, this message translates to:
@@ -4051,6 +4711,750 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ダウンロード進捗と中止'**
   String get refDownloadCancelCase;
+
+  /// No description provided for @requestPrototypeDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'プロトタイプ納品'**
+  String get requestPrototypeDate;
+
+  /// No description provided for @requestFirstTestDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'初回テスト版納品'**
+  String get requestFirstTestDate;
+
+  /// No description provided for @requestIntegrationDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'統合版納品'**
+  String get requestIntegrationDate;
+
+  /// No description provided for @requestLaunchTestDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'リリース前テスト'**
+  String get requestLaunchTestDate;
+
+  /// No description provided for @requestMilestoneOptional.
+  ///
+  /// In ja, this message translates to:
+  /// **'任意・タップして日付を選択'**
+  String get requestMilestoneOptional;
+
+  /// No description provided for @requestMilestoneDatePrompt.
+  ///
+  /// In ja, this message translates to:
+  /// **'{label}の日付を選択してください'**
+  String requestMilestoneDatePrompt(String label);
+
+  /// No description provided for @requestMilestoneAfterCompletion.
+  ///
+  /// In ja, this message translates to:
+  /// **'希望完了日以前の日付を選択してください'**
+  String get requestMilestoneAfterCompletion;
+
+  /// No description provided for @requestMilestoneOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'日付の順序：プロトタイプ ≤ 初回テスト ≤ 統合版 ≤ リリース前テスト ≤ 希望完了日'**
+  String get requestMilestoneOrder;
+
+  /// No description provided for @requestClearDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'日付をクリア'**
+  String get requestClearDate;
+
+  /// No description provided for @requestTimeline.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定タイムライン'**
+  String get requestTimeline;
+
+  /// No description provided for @requestTimelineNotice.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼者の予定日です。実際の納品状況はプロジェクトの状態で確認できます。'**
+  String get requestTimelineNotice;
+
+  /// No description provided for @requestDateUnset.
+  ///
+  /// In ja, this message translates to:
+  /// **'未設定'**
+  String get requestDateUnset;
+
+  /// No description provided for @requestEdit.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼を編集'**
+  String get requestEdit;
+
+  /// No description provided for @requestEditScheduleFiles.
+  ///
+  /// In ja, this message translates to:
+  /// **'日程・添付資料を編集'**
+  String get requestEditScheduleFiles;
+
+  /// No description provided for @requestSaveChanges.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更を保存'**
+  String get requestSaveChanges;
+
+  /// No description provided for @requestEditReviewNotice.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更後は運営が再審査します。以前の公開と受注確認は無効になります。'**
+  String get requestEditReviewNotice;
+
+  /// No description provided for @requestEditLimitedNotice.
+  ///
+  /// In ja, this message translates to:
+  /// **'進行中は希望完了日・マイルストーン・非公開添付資料を変更できます。本文・予算・分類は維持されます。'**
+  String get requestEditLimitedNotice;
+
+  /// No description provided for @requestMilestoneHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'各日付は任意です。入力した日付はプロトタイプ ≤ 初回テスト ≤ 統合版 ≤ リリース前テスト ≤ 希望完了日の順に設定してください。'**
+  String get requestMilestoneHint;
+
+  /// No description provided for @wbHomeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'お客様ワークスペース'**
+  String get wbHomeTitle;
+
+  /// No description provided for @wbMyTasks.
+  ///
+  /// In ja, this message translates to:
+  /// **'対応が必要な項目'**
+  String get wbMyTasks;
+
+  /// No description provided for @wbWaiting.
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の対応待ち'**
+  String get wbWaiting;
+
+  /// No description provided for @wbWaitingProvider.
+  ///
+  /// In ja, this message translates to:
+  /// **'担当者の対応待ち'**
+  String get wbWaitingProvider;
+
+  /// No description provided for @wbWaitingAdmin.
+  ///
+  /// In ja, this message translates to:
+  /// **'運営の対応待ち'**
+  String get wbWaitingAdmin;
+
+  /// No description provided for @wbNoTasks.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在、対応が必要な項目はありません。'**
+  String get wbNoTasks;
+
+  /// No description provided for @wbNoWaiting.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在、対応待ちの項目はありません。'**
+  String get wbNoWaiting;
+
+  /// No description provided for @wbLoadMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'さらに表示'**
+  String get wbLoadMore;
+
+  /// No description provided for @wbPrevious.
+  ///
+  /// In ja, this message translates to:
+  /// **'前のページ'**
+  String get wbPrevious;
+
+  /// No description provided for @wbProgressUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の進捗はまだ提供されていません'**
+  String get wbProgressUnknown;
+
+  /// No description provided for @wbConfirmedCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}/4 段階を有効に確認済み'**
+  String wbConfirmedCount(int count);
+
+  /// No description provided for @wbUpdated.
+  ///
+  /// In ja, this message translates to:
+  /// **'更新日時：{time}'**
+  String wbUpdated(String time);
+
+  /// No description provided for @wbWaitingSince.
+  ///
+  /// In ja, this message translates to:
+  /// **'対応待ち開始：{time}'**
+  String wbWaitingSince(String time);
+
+  /// No description provided for @wbResponsible.
+  ///
+  /// In ja, this message translates to:
+  /// **'次の対応者：{name}'**
+  String wbResponsible(String name);
+
+  /// No description provided for @wbVersion.
+  ///
+  /// In ja, this message translates to:
+  /// **'バージョン {version}'**
+  String wbVersion(int version);
+
+  /// No description provided for @wbTimeUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'日時はまだ提供されていません'**
+  String get wbTimeUnknown;
+
+  /// No description provided for @wbRoleAdmin.
+  ///
+  /// In ja, this message translates to:
+  /// **'運営審査担当者'**
+  String get wbRoleAdmin;
+
+  /// No description provided for @wbRoleCustomer.
+  ///
+  /// In ja, this message translates to:
+  /// **'お客様'**
+  String get wbRoleCustomer;
+
+  /// No description provided for @wbRoleProvider.
+  ///
+  /// In ja, this message translates to:
+  /// **'担当者'**
+  String get wbRoleProvider;
+
+  /// No description provided for @wbRoleUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'対応者を確認中'**
+  String get wbRoleUnknown;
+
+  /// No description provided for @wbKindUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在の状況をご確認ください'**
+  String get wbKindUnknown;
+
+  /// No description provided for @wbStageUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階を確認中'**
+  String get wbStageUnknown;
+
+  /// No description provided for @wbStageConfirmed.
+  ///
+  /// In ja, this message translates to:
+  /// **'有効に確認済み'**
+  String get wbStageConfirmed;
+
+  /// No description provided for @wbStageUnconfirmed.
+  ///
+  /// In ja, this message translates to:
+  /// **'未確認'**
+  String get wbStageUnconfirmed;
+
+  /// No description provided for @wbTargetUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'詳細を確認'**
+  String get wbTargetUnknown;
+
+  /// No description provided for @wbRequestReview.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼の審査待ち'**
+  String get wbRequestReview;
+
+  /// No description provided for @wbClarification.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼の追加情報を回答'**
+  String get wbClarification;
+
+  /// No description provided for @wbPublish.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼の公開待ち'**
+  String get wbPublish;
+
+  /// No description provided for @wbProposalConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'協業提案を確認'**
+  String get wbProposalConfirm;
+
+  /// No description provided for @wbClaim.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認して受注'**
+  String get wbClaim;
+
+  /// No description provided for @wbAgreementConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'協業条件を確認'**
+  String get wbAgreementConfirm;
+
+  /// No description provided for @wbStageConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の成果を確認'**
+  String get wbStageConfirm;
+
+  /// No description provided for @wbStageRevise.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の成果を修正'**
+  String get wbStageRevise;
+
+  /// No description provided for @wbStagePrepare.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の成果を準備'**
+  String get wbStagePrepare;
+
+  /// No description provided for @wbChangeDecide.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の変更を確認'**
+  String get wbChangeDecide;
+
+  /// No description provided for @wbChangeRefresh.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の変更提案を更新'**
+  String get wbChangeRefresh;
+
+  /// No description provided for @wbFinalPrepare.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終納品を準備'**
+  String get wbFinalPrepare;
+
+  /// No description provided for @wbDeliveryReview.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終納品の内部確認待ち'**
+  String get wbDeliveryReview;
+
+  /// No description provided for @wbDeliveryPublish.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終納品の公開待ち'**
+  String get wbDeliveryPublish;
+
+  /// No description provided for @wbWaitingDelivery.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終納品待ち'**
+  String get wbWaitingDelivery;
+
+  /// No description provided for @wbAcceptance.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終検収を確認'**
+  String get wbAcceptance;
+
+  /// No description provided for @wbFinalRevise.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終納品を修正'**
+  String get wbFinalRevise;
+
+  /// No description provided for @wbTargetReview.
+  ///
+  /// In ja, this message translates to:
+  /// **'審査状況を確認'**
+  String get wbTargetReview;
+
+  /// No description provided for @wbTargetPublication.
+  ///
+  /// In ja, this message translates to:
+  /// **'公開状況を確認'**
+  String get wbTargetPublication;
+
+  /// No description provided for @wbTargetProposal.
+  ///
+  /// In ja, this message translates to:
+  /// **'協業提案を確認'**
+  String get wbTargetProposal;
+
+  /// No description provided for @wbTargetAgreement.
+  ///
+  /// In ja, this message translates to:
+  /// **'協業条件を確認'**
+  String get wbTargetAgreement;
+
+  /// No description provided for @wbTargetMilestone.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の成果を確認'**
+  String get wbTargetMilestone;
+
+  /// No description provided for @wbTargetChange.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の変更を確認'**
+  String get wbTargetChange;
+
+  /// No description provided for @wbTargetDelivery.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終納品を確認'**
+  String get wbTargetDelivery;
+
+  /// No description provided for @wbTargetProject.
+  ///
+  /// In ja, this message translates to:
+  /// **'プロジェクトの進捗を確認'**
+  String get wbTargetProject;
+
+  /// No description provided for @projectOverview.
+  ///
+  /// In ja, this message translates to:
+  /// **'プロジェクト概要'**
+  String get projectOverview;
+
+  /// No description provided for @projectNextStep.
+  ///
+  /// In ja, this message translates to:
+  /// **'次のステップ'**
+  String get projectNextStep;
+
+  /// No description provided for @projectWaitingDelivery.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終納品をお待ちください'**
+  String get projectWaitingDelivery;
+
+  /// No description provided for @projectWaitingDeliveryBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終納品が公開されると、成果を確認して最終検収できます。'**
+  String get projectWaitingDeliveryBody;
+
+  /// No description provided for @projectRecords.
+  ///
+  /// In ja, this message translates to:
+  /// **'プロジェクト履歴'**
+  String get projectRecords;
+
+  /// No description provided for @projectLoadMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'さらに読み込む'**
+  String get projectLoadMore;
+
+  /// No description provided for @projectScopeTerms.
+  ///
+  /// In ja, this message translates to:
+  /// **'範囲と条件'**
+  String get projectScopeTerms;
+
+  /// No description provided for @projectCurrentVersion.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在有効な版'**
+  String get projectCurrentVersion;
+
+  /// No description provided for @projectHistoryVersion.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去の版'**
+  String get projectHistoryVersion;
+
+  /// No description provided for @projectFocusChanged.
+  ///
+  /// In ja, this message translates to:
+  /// **'このタスクは更新されました。現在のプロジェクト状況をご確認ください。'**
+  String get projectFocusChanged;
+
+  /// No description provided for @projectBackOverview.
+  ///
+  /// In ja, this message translates to:
+  /// **'プロジェクト概要へ戻る'**
+  String get projectBackOverview;
+
+  /// No description provided for @projectCustomer.
+  ///
+  /// In ja, this message translates to:
+  /// **'顧客'**
+  String get projectCustomer;
+
+  /// No description provided for @projectProvider.
+  ///
+  /// In ja, this message translates to:
+  /// **'担当者'**
+  String get projectProvider;
+
+  /// No description provided for @projectNoNextStep.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在対応が必要な項目はありません。'**
+  String get projectNoNextStep;
+
+  /// No description provided for @projectFocusVersionChanged.
+  ///
+  /// In ja, this message translates to:
+  /// **'指定の版は履歴です。操作前に現在有効な版をご確認ください。'**
+  String get projectFocusVersionChanged;
+
+  /// No description provided for @timelineEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'表示できるプロジェクト履歴はまだありません。'**
+  String get timelineEmpty;
+
+  /// No description provided for @timelineUnavailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'プロジェクト履歴を読み込めません。もう一度お試しください。'**
+  String get timelineUnavailable;
+
+  /// No description provided for @timelineRetry.
+  ///
+  /// In ja, this message translates to:
+  /// **'再試行'**
+  String get timelineRetry;
+
+  /// No description provided for @timelineUnknownEvent.
+  ///
+  /// In ja, this message translates to:
+  /// **'プロジェクト履歴が更新されました'**
+  String get timelineUnknownEvent;
+
+  /// No description provided for @timelineUnknownDecision.
+  ///
+  /// In ja, this message translates to:
+  /// **'決定が記録されました。現在の状態をご確認ください'**
+  String get timelineUnknownDecision;
+
+  /// No description provided for @timelinePage.
+  ///
+  /// In ja, this message translates to:
+  /// **'{total} 件中 {first}–{last} 件'**
+  String timelinePage(int first, int last, int total);
+
+  /// No description provided for @timelineRequestSubmitted.
+  ///
+  /// In ja, this message translates to:
+  /// **'お客様が依頼を提出'**
+  String get timelineRequestSubmitted;
+
+  /// No description provided for @timelineRequestRevised.
+  ///
+  /// In ja, this message translates to:
+  /// **'お客様が依頼を修正'**
+  String get timelineRequestRevised;
+
+  /// No description provided for @timelineReviewCompliance.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼のコンプライアンス審査'**
+  String get timelineReviewCompliance;
+
+  /// No description provided for @timelineReviewTechnical.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼の技術整理'**
+  String get timelineReviewTechnical;
+
+  /// No description provided for @timelineRequestPublished.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼を公開'**
+  String get timelineRequestPublished;
+
+  /// No description provided for @timelineRequestUnpublished.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼の公開を取り下げ'**
+  String get timelineRequestUnpublished;
+
+  /// No description provided for @timelineClaimProposed.
+  ///
+  /// In ja, this message translates to:
+  /// **'担当者が協業条件を提案'**
+  String get timelineClaimProposed;
+
+  /// No description provided for @timelineAgreementConfirmed.
+  ///
+  /// In ja, this message translates to:
+  /// **'協業条件を確認'**
+  String get timelineAgreementConfirmed;
+
+  /// No description provided for @timelineEngagementClaimed.
+  ///
+  /// In ja, this message translates to:
+  /// **'担当者が受注を確定'**
+  String get timelineEngagementClaimed;
+
+  /// No description provided for @timelineEngagementRecorded.
+  ///
+  /// In ja, this message translates to:
+  /// **'合意済みの協業を記録'**
+  String get timelineEngagementRecorded;
+
+  /// No description provided for @timelineEngagementReassigned.
+  ///
+  /// In ja, this message translates to:
+  /// **'プロジェクト担当者を変更'**
+  String get timelineEngagementReassigned;
+
+  /// No description provided for @timelineAgreementRevised.
+  ///
+  /// In ja, this message translates to:
+  /// **'協業条件を改訂'**
+  String get timelineAgreementRevised;
+
+  /// No description provided for @timelineStageStarted.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階を開始'**
+  String get timelineStageStarted;
+
+  /// No description provided for @timelineStageSubmitted.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の成果を提出'**
+  String get timelineStageSubmitted;
+
+  /// No description provided for @timelineStageWithdrawn.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の成果を取り下げ'**
+  String get timelineStageWithdrawn;
+
+  /// No description provided for @timelineStageConfirmed.
+  ///
+  /// In ja, this message translates to:
+  /// **'お客様が段階の成果を確認'**
+  String get timelineStageConfirmed;
+
+  /// No description provided for @timelineStageRevisionRequested.
+  ///
+  /// In ja, this message translates to:
+  /// **'お客様が段階の成果の修正を依頼'**
+  String get timelineStageRevisionRequested;
+
+  /// No description provided for @timelineStageReopened.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階を再開'**
+  String get timelineStageReopened;
+
+  /// No description provided for @timelineStageChangeProposed.
+  ///
+  /// In ja, this message translates to:
+  /// **'担当者が段階の変更一覧を提案'**
+  String get timelineStageChangeProposed;
+
+  /// No description provided for @timelineStageChangeDecided.
+  ///
+  /// In ja, this message translates to:
+  /// **'お客様が段階の変更結果を決定'**
+  String get timelineStageChangeDecided;
+
+  /// No description provided for @timelineScheduleRevised.
+  ///
+  /// In ja, this message translates to:
+  /// **'お客様が計画日を変更'**
+  String get timelineScheduleRevised;
+
+  /// No description provided for @timelineDecisionChangeApproved.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の変更に同意'**
+  String get timelineDecisionChangeApproved;
+
+  /// No description provided for @timelineDecisionChangeRejected.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階の変更を拒否'**
+  String get timelineDecisionChangeRejected;
+
+  /// No description provided for @timelineDeliverySubmitted.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終納品を提出'**
+  String get timelineDeliverySubmitted;
+
+  /// No description provided for @timelineDeliveryReviewed.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終納品の内部確認'**
+  String get timelineDeliveryReviewed;
+
+  /// No description provided for @timelineDeliveryPublished.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終納品をお客様に公開'**
+  String get timelineDeliveryPublished;
+
+  /// No description provided for @timelineDeliveryWithdrawn.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終納品の公開を取り下げ'**
+  String get timelineDeliveryWithdrawn;
+
+  /// No description provided for @timelineAcceptanceDecided.
+  ///
+  /// In ja, this message translates to:
+  /// **'お客様が最終検収の結果を決定'**
+  String get timelineAcceptanceDecided;
+
+  /// No description provided for @timelineEngagementCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'プロジェクトを中止'**
+  String get timelineEngagementCancelled;
+
+  /// No description provided for @timelineDecisionApproved.
+  ///
+  /// In ja, this message translates to:
+  /// **'承認'**
+  String get timelineDecisionApproved;
+
+  /// No description provided for @timelineDecisionNeedsInfo.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加情報が必要'**
+  String get timelineDecisionNeedsInfo;
+
+  /// No description provided for @timelineDecisionRejected.
+  ///
+  /// In ja, this message translates to:
+  /// **'不承認'**
+  String get timelineDecisionRejected;
+
+  /// No description provided for @timelineDecisionChangesRequested.
+  ///
+  /// In ja, this message translates to:
+  /// **'修正が必要'**
+  String get timelineDecisionChangesRequested;
+
+  /// No description provided for @timelineDecisionAccepted.
+  ///
+  /// In ja, this message translates to:
+  /// **'検収済み'**
+  String get timelineDecisionAccepted;
+
+  /// No description provided for @timelineDecisionRevisionRequested.
+  ///
+  /// In ja, this message translates to:
+  /// **'修正を依頼'**
+  String get timelineDecisionRevisionRequested;
 }
 
 class _AppLocalizationsDelegate

@@ -16,6 +16,7 @@ class ApiClassificationFields extends StatefulWidget {
     required this.onPlatformChanged,
     required this.onTypeChanged,
     this.filter = false,
+    this.enabled = true,
   });
   final AppController app;
   final String? platformCode;
@@ -23,6 +24,7 @@ class ApiClassificationFields extends StatefulWidget {
   final ValueChanged<String?> onPlatformChanged;
   final ValueChanged<String?> onTypeChanged;
   final bool filter;
+  final bool enabled;
   @override
   State<ApiClassificationFields> createState() =>
       _ApiClassificationFieldsState();
@@ -64,40 +66,52 @@ class _ApiClassificationFieldsState extends State<ApiClassificationFields> {
         final values = options
             .where((o) => widget.filter || o.enabled || o.code == value)
             .toList();
-        return DropdownButtonFormField<String>(
-          key: ValueKey('$key-${value ?? "all"}'),
-          initialValue: value,
-          isExpanded: true,
-          hint: Text(
-            widget.filter ? s.classificationAll : s.classificationUnclassified,
-          ),
-          decoration: InputDecoration(labelText: label),
-          items: [
-            DropdownMenuItem<String>(
-              value: null,
-              child: Text(
-                widget.filter
-                    ? s.classificationAll
-                    : s.classificationUnclassified,
-              ),
+        final placeholder = widget.filter
+            ? s.classificationAll
+            : s.classificationUnclassified;
+        final choices = <(String?, String, bool)>[
+          (null, placeholder, true),
+          if (widget.filter)
+            ('unclassified', s.classificationUnclassified, true),
+          for (final option in values)
+            (
+              option.code,
+              option.label(language),
+              widget.filter || option.enabled,
             ),
-            if (widget.filter)
-              DropdownMenuItem(
-                value: 'unclassified',
-                child: Text(s.classificationUnclassified),
-              ),
-            for (final option in values)
-              DropdownMenuItem(
-                value: option.code,
-                enabled: widget.filter || option.enabled,
-                child: Text(
-                  option.label(language),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+        ];
+        return OpcLabeledField(
+          label: label,
+          child: DropdownButtonFormField<String>(
+            key: ValueKey('$key-${value ?? "all"}'),
+            initialValue: value,
+            isExpanded: true,
+            isDense: false,
+            itemHeight: null,
+            hint: Text(placeholder),
+            selectedItemBuilder: (_) => [
+              for (final choice in choices)
+                if (choice.$1 == value)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(choice.$2),
+                  )
+                else
+                  const SizedBox.shrink(),
+            ],
+            items: [
+              for (final choice in choices)
+                DropdownMenuItem(
+                  value: choice.$1,
+                  enabled: choice.$3,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(choice.$2),
+                  ),
                 ),
-              ),
-          ],
-          onChanged: widget.app.busy ? null : changed,
+            ],
+            onChanged: widget.app.busy || !widget.enabled ? null : changed,
+          ),
         );
       }
 

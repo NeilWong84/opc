@@ -19,7 +19,7 @@ class ApiRichContent extends StatelessWidget {
     children: [
       for (final part in contentFileParts(text))
         if (part.fileId == null)
-          SelectableText(part.text)
+          SelectableText(part.text, textWidthBasis: TextWidthBasis.parent)
         else
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -140,6 +140,7 @@ class _InlineFileState extends State<_InlineFile> with WidgetsBindingObserver {
             const Gap(8),
           ],
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Icon(Icons.attach_file, size: 20),
               const SizedBox(width: 8),

@@ -263,21 +263,31 @@ class _ApiNegotiationPageState extends State<ApiNegotiationPage>
                         child: Text(s.negotiationEdit),
                       ),
                     if (proposal == null || _editProposal) ...[
-                      TextField(
-                        key: const Key('negotiation-terms'),
-                        controller: _terms,
-                        minLines: 3,
-                        maxLines: 8,
-                        maxLength: 12000,
-                        decoration: InputDecoration(labelText: s.apiTerms),
+                      OpcLabeledField(
+                        label: s.apiTerms,
+                        child: ApiLengthCounter(
+                          controller: _terms,
+                          maxLength: 12000,
+                          builder: (overLimit) => TextField(
+                            key: const Key('negotiation-terms'),
+                            decoration: InputDecoration(
+                              errorText: overLimit ? '' : null,
+                            ),
+                            controller: _terms,
+                            minLines: 3,
+                            maxLines: 8,
+                            maxLength: 12000,
+                            buildCounter: ApiLengthCounter.inputCounter,
+                          ),
+                        ),
                       ),
                       const Gap(12),
-                      TextField(
-                        key: const Key('negotiation-amount'),
-                        controller: _amount,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: s.negotiationOptionalAmount,
+                      OpcLabeledField(
+                        label: s.negotiationOptionalAmount,
+                        child: TextField(
+                          key: const Key('negotiation-amount'),
+                          controller: _amount,
+                          keyboardType: TextInputType.number,
                         ),
                       ),
                       const Gap(12),
@@ -341,14 +351,25 @@ class _ApiNegotiationPageState extends State<ApiNegotiationPage>
                     ),
                     const Gap(10),
                   ],
-                  TextField(
-                    key: const Key('negotiation-message'),
-                    controller: _message,
-                    minLines: 2,
-                    maxLines: 5,
-                    maxLength: 2000,
-                    enabled: !widget.app.busy,
-                    decoration: InputDecoration(labelText: s.apiMessageInput),
+                  OpcLabeledField(
+                    label: s.apiMessageInput,
+                    child: ApiLengthCounter(
+                      controller: _message,
+                      maxLength: 2000,
+                      enabled: !widget.app.busy,
+                      builder: (overLimit) => TextField(
+                        key: const Key('negotiation-message'),
+                        decoration: InputDecoration(
+                          errorText: overLimit ? '' : null,
+                        ),
+                        controller: _message,
+                        minLines: 2,
+                        maxLines: 5,
+                        maxLength: 2000,
+                        buildCounter: ApiLengthCounter.inputCounter,
+                        enabled: !widget.app.busy,
+                      ),
+                    ),
                   ),
                   const Gap(12),
                   PrimaryButton(

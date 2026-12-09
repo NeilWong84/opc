@@ -102,7 +102,11 @@ class ApiCustomerHome extends StatelessWidget {
         const Gap(16),
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 600 ? 4 : 2;
+            final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+            final columns =
+                ((constraints.maxWidth + 10) / (140 * textScale + 10))
+                    .floor()
+                    .clamp(1, 4);
             final width = (constraints.maxWidth - (columns - 1) * 10) / columns;
             return Wrap(
               spacing: 10,
@@ -225,14 +229,13 @@ class ApiCustomerHome extends StatelessWidget {
     VoidCallback? onAll,
   }) => Padding(
     padding: const EdgeInsets.only(top: 24, bottom: 12),
-    child: Row(
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 12,
+      runSpacing: 4,
       children: [
-        Expanded(
-          child: Text(
-            '$title · $count',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
+        Text('$title · $count', style: Theme.of(context).textTheme.titleMedium),
         if (onAll != null)
           TextButton(onPressed: onAll, child: Text(l10n(context).homeAll)),
       ],
@@ -310,19 +313,9 @@ class ApiCustomerHome extends StatelessWidget {
             ],
           ),
           const Gap(8),
-          Text(
-            todo.item.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text(todo.item.title, style: Theme.of(context).textTheme.titleMedium),
           const Gap(6),
-          Text(
-            help,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Text(help, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
     );
@@ -331,29 +324,21 @@ class ApiCustomerHome extends StatelessWidget {
   Widget _title(BuildContext context, WorkItem item) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Row(
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 8,
         children: [
-          Expanded(
-            child: Text(
-              item.publicCode ?? '',
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
+          Text(
+            item.publicCode ?? '',
+            style: Theme.of(context).textTheme.labelSmall,
           ),
-          Flexible(
-            child: StatusPill(
-              statusText(item),
-              warning: item.pendingConfirmation,
-            ),
-          ),
+          StatusPill(statusText(item), warning: item.pendingConfirmation),
         ],
       ),
       const Gap(10),
-      Text(
-        item.title,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
+      Text(item.title, style: Theme.of(context).textTheme.titleMedium),
     ],
   );
 
@@ -441,8 +426,6 @@ class ApiCustomerHome extends StatelessWidget {
                 (item.status == WorkStatus.published
                     ? s.homePublishedHelp
                     : s.homeReviewHelp),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
@@ -489,18 +472,9 @@ class ApiCustomerHome extends StatelessWidget {
             ],
           ),
           const Gap(10),
-          Text(
-            entry.item.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Text(entry.item.title, style: Theme.of(context).textTheme.bodySmall),
           const Gap(6),
-          Text(
-            entry.message.text,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
+          Text(entry.message.text),
           const Gap(10),
           Text(
             formatTime(entry.message.sentAt),

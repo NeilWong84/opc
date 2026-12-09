@@ -10,6 +10,7 @@ import '../l10n/strings.dart';
 import 'api_workspace.dart';
 import 'api_file_card.dart';
 import 'api_classifications.dart';
+import 'api_request_dates.dart';
 
 /// The injectable picker keeps platform file selection separate from upload.
 Future<RemoteFile?> pickAndUpload(
@@ -36,6 +37,87 @@ Future<RemoteFile?> pickAndUpload(
     uploaded = await remote(app).uploadFile(picked.name, bytes);
   });
   return uploaded;
+}
+
+/// Keep validation at full width; the unchanged character counter has its own row.
+class ApiLengthCounter extends StatelessWidget {
+  const ApiLengthCounter({
+    super.key,
+    required this.controller,
+    required this.maxLength,
+    required this.builder,
+    this.enabled = true,
+  });
+  final TextEditingController controller;
+  final int maxLength;
+  final Widget Function(bool overLimit) builder;
+  final bool enabled;
+
+  static Widget? inputCounter(
+    BuildContext context, {
+    required int currentLength,
+    required bool isFocused,
+    int? maxLength,
+  }) => null;
+
+  @override
+  Widget build(BuildContext context) =>
+      ValueListenableBuilder<TextEditingValue>(
+        valueListenable: controller,
+        builder: (context, value, _) {
+          final length = value.text.characters.length;
+          final overLimit = length > maxLength;
+          final remaining = overLimit ? 0 : maxLength - length;
+          final theme = Theme.of(context);
+          final states = <WidgetState>{
+            if (!enabled) WidgetState.disabled,
+            if (overLimit) WidgetState.error,
+          };
+          final counterStyle = theme.textTheme.bodySmall!
+              .copyWith(
+                color: enabled
+                    ? theme.colorScheme.onSurfaceVariant
+                    : theme.colorScheme.onSurface.withValues(alpha: .38),
+              )
+              .merge(
+                WidgetStateProperty.resolveAs<TextStyle?>(
+                  theme.inputDecorationTheme.helperStyle,
+                  states,
+                ),
+              )
+              .merge(
+                WidgetStateProperty.resolveAs<TextStyle?>(
+                  theme.inputDecorationTheme.counterStyle,
+                  states,
+                ),
+              );
+          final errorStyle = WidgetStateProperty.resolveAs<TextStyle?>(
+            theme.inputDecorationTheme.errorStyle,
+            states,
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              builder(overLimit),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                child: Text(
+                  '$length/$maxLength',
+                  textAlign: TextAlign.end,
+                  style: overLimit
+                      ? counterStyle.copyWith(
+                          color: errorStyle?.color ?? theme.colorScheme.error,
+                        )
+                      : counterStyle,
+                  semanticsLabel: MaterialLocalizations.of(
+                    context,
+                  ).remainingTextFieldCharacterCount(remaining),
+                ),
+              ),
+            ],
+          );
+        },
+      );
 }
 
 class ApiFileList extends StatelessWidget {
@@ -81,95 +163,71 @@ class ApiFileList extends StatelessWidget {
 }
 
 class ApiRequestPage extends StatefulWidget {
-  const ApiRequestPage({super.key, required this.app});
+  const ApiRequestPage({super.key, required this.app, this.item});
   final AppController app;
+  final WorkItem? item;
   @override
   State<ApiRequestPage> createState() => _ApiRequestPageState();
 }
 
 class _ApiRequestPageState extends State<ApiRequestPage> {
   final _form = GlobalKey<FormState>();
-  late String? _platformCode = widget.app.repository.draft?.platformCode;
-  late String? _developmentTypeCode =
-      widget.app.repository.draft?.developmentTypeCode;
+  late final RequestDraft? _initialDraft =
+      widget.item?.requestDraft ?? widget.app.repository.draft;
+  bool get _editing => widget.item != null;
+  bool get _fullEdit =>
+      !_editing || (_canEdit && widget.item!.customerEditMode == 'full');
+  bool get _canEdit =>
+      !_editing || widget.item!.canEditRequestBy(widget.app.repository.session);
+  late String? _platformCode = _initialDraft?.platformCode;
+  late String? _developmentTypeCode = _initialDraft?.developmentTypeCode;
   late final _description = TextEditingController(
-    text: widget.app.repository.draft?.description ?? '',
+    text: _initialDraft?.description ?? '',
   );
   late final _timing = TextEditingController(
-    text: widget.app.repository.draft?.timing ?? '',
+    text: _initialDraft?.completionDate == null
+        ? _initialDraft?.timing ?? ''
+        : requestDateValue(_initialDraft!.completionDate!),
   );
-  late final _timingDisplay = TextEditingController(text: _timing.text);
-  bool _datePickerOpen = false;
-  late final _budget = TextEditingController(
-    text: widget.app.repository.draft?.budget ?? '',
-  );
-  late final List<RemoteFile> _files = [...?widget.app.repository.draft?.files];
+  late DateTime? _prototypeDate = _initialDraft?.prototypeDate;
+  late DateTime? _firstTestDate = _initialDraft?.firstTestDate;
+  late DateTime? _integrationDate = _initialDraft?.integrationDate;
+  late DateTime? _launchTestDate = _initialDraft?.launchTestDate;
+  late final _budget = TextEditingController(text: _initialDraft?.budget ?? '');
+  late final List<RemoteFile> _files = [...?_initialDraft?.files];
 
-  DateTime? get _completionDate {
-    final value = _timing.text;
-    if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) return null;
-    final parsed = DateTime.tryParse(value);
-    return parsed != null && _dateValue(parsed) == value ? parsed : null;
-  }
+  List<DateTime?> get _scheduleDates => [
+    _prototypeDate,
+    _firstTestDate,
+    _integrationDate,
+    _launchTestDate,
+    parseRequestDate(_timing.text),
+  ];
 
-  String _dateValue(DateTime date) =>
-      '${date.year.toString().padLeft(4, '0')}-'
-      '${date.month.toString().padLeft(2, '0')}-'
-      '${date.day.toString().padLeft(2, '0')}';
-
-  void _syncTimingDisplay() {
-    final date = _completionDate;
-    final display = date == null
-        ? _timing.text
-        : MaterialLocalizations.of(context).formatShortDate(date);
-    if (_timingDisplay.text != display) _timingDisplay.text = display;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncTimingDisplay();
-  }
-
-  Future<void> _pickCompletionDate() async {
-    if (_datePickerOpen || widget.app.busy) return;
-    _datePickerOpen = true;
-    FocusScope.of(context).unfocus();
-    final jstNow = DateTime.now().toUtc().add(const Duration(hours: 9));
-    final today = DateTime(jstNow.year, jstNow.month, jstNow.day);
-    final initial = _completionDate ?? today;
-    try {
-      final date = await showDatePicker(
-        context: context,
-        helpText: l10n(context).apiTiming,
-        initialDate: initial,
-        currentDate: today,
-        firstDate: DateTime(
-          initial.year < today.year - 100 ? initial.year : today.year - 100,
-        ),
-        lastDate: DateTime(
-          initial.year > today.year + 100 ? initial.year : today.year + 100,
-          12,
-          31,
-        ),
-        initialEntryMode: DatePickerEntryMode.calendarOnly,
+  DateTime? _dateFloor(int index) => _scheduleDates
+      .take(index)
+      .whereType<DateTime>()
+      .map((date) => DateUtils.dateOnly(date))
+      .fold<DateTime?>(
+        null,
+        (latest, date) =>
+            latest == null || date.isAfter(latest) ? date : latest,
       );
-      if (date != null && mounted) {
-        setState(() {
-          _timing.text = _dateValue(date);
-          _syncTimingDisplay();
-        });
-      }
-    } finally {
-      _datePickerOpen = false;
-    }
-  }
+
+  DateTime? _dateCeiling(int index) => _scheduleDates
+      .skip(index + 1)
+      .whereType<DateTime>()
+      .map((date) => DateUtils.dateOnly(date))
+      .fold<DateTime?>(
+        null,
+        (earliest, date) =>
+            earliest == null || date.isBefore(earliest) ? date : earliest,
+      );
 
   @override
   void dispose() {
     _description.dispose();
     _timing.dispose();
-    _timingDisplay.dispose();
     _budget.dispose();
     super.dispose();
   }
@@ -179,22 +237,43 @@ class _ApiRequestPageState extends State<ApiRequestPage> {
     developmentTypeCode: _developmentTypeCode,
     description: _description.text.trim(),
     timing: _timing.text.trim(),
+    completionDate: parseRequestDate(_timing.text),
+    prototypeDate: _prototypeDate,
+    firstTestDate: _firstTestDate,
+    integrationDate: _integrationDate,
+    launchTestDate: _launchTestDate,
     budget: _budget.text.trim(),
     files: _files,
     attachmentNames: _files.map((f) => f.name).toList(),
   );
 
   Future<void> _save(bool submit) async {
-    if (submit && !_form.currentState!.validate()) return;
+    if (!_canEdit) return;
+    if (!_draft.schedule.isChronological) {
+      _form.currentState!.validate();
+      return;
+    }
+    if ((_editing || submit) && !_form.currentState!.validate()) return;
     final s = l10n(context);
-    final ok = await apiAction(context, widget.app, () async {
-      if (submit) {
-        await widget.app.repository.submitRequest(_draft);
-      } else {
-        await widget.app.repository.saveDraft(_draft);
-      }
-    }, success: submit ? s.apiSubmitted : s.apiDraftSaved);
-    if (ok && mounted && submit) Navigator.pop(context);
+    final ok = await apiAction(
+      context,
+      widget.app,
+      () async {
+        if (_editing) {
+          await remote(widget.app).updateRequest(widget.item!.id, _draft);
+        } else if (submit) {
+          await widget.app.repository.submitRequest(_draft);
+        } else {
+          await widget.app.repository.saveDraft(_draft);
+        }
+      },
+      success: _editing
+          ? s.apiChanged
+          : submit
+          ? s.apiSubmitted
+          : s.apiDraftSaved,
+    );
+    if (ok && mounted && (submit || _editing)) Navigator.pop(context);
   }
 
   Future<void> _pick() async {
@@ -208,23 +287,31 @@ class _ApiRequestPageState extends State<ApiRequestPage> {
     builder: (context, _) {
       final s = l10n(context);
       return OpcPage(
-        title: s.apiRequestTitle,
+        title: _editing
+            ? (_fullEdit ? s.requestEdit : s.requestEditScheduleFiles)
+            : s.apiRequestTitle,
         bottom: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             PrimaryButton(
-              key: const Key('api-submit-request'),
-              label: s.apiSubmitRequest,
-              icon: Icons.send_outlined,
-              onPressed: widget.app.busy ? null : () => _save(true),
+              key: Key(
+                _editing ? 'api-save-request-changes' : 'api-submit-request',
+              ),
+              label: _editing ? s.requestSaveChanges : s.apiSubmitRequest,
+              icon: _editing ? Icons.save_outlined : Icons.send_outlined,
+              onPressed: widget.app.busy || !_canEdit
+                  ? null
+                  : () => _save(true),
             ),
-            const Gap(8),
-            PrimaryButton(
-              key: const Key('api-save-draft'),
-              label: s.apiSaveDraft,
-              secondary: true,
-              onPressed: widget.app.busy ? null : () => _save(false),
-            ),
+            if (!_editing) ...[
+              const Gap(8),
+              PrimaryButton(
+                key: const Key('api-save-draft'),
+                label: s.apiSaveDraft,
+                secondary: true,
+                onPressed: widget.app.busy ? null : () => _save(false),
+              ),
+            ],
           ],
         ),
         child: LocalizedForm(
@@ -232,10 +319,17 @@ class _ApiRequestPageState extends State<ApiRequestPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              InfoNote(s.apiReviewNotice),
+              InfoNote(
+                _editing
+                    ? (_fullEdit
+                          ? s.requestEditReviewNotice
+                          : s.requestEditLimitedNotice)
+                    : s.apiReviewNotice,
+              ),
               const Gap(20),
               ApiClassificationFields(
                 app: widget.app,
+                enabled: _fullEdit,
                 platformCode: _platformCode,
                 developmentTypeCode: _developmentTypeCode,
                 onPlatformChanged: (value) =>
@@ -248,53 +342,111 @@ class _ApiRequestPageState extends State<ApiRequestPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextFormField(
-                      key: const Key('api-request-description'),
-                      controller: _description,
-                      minLines: 6,
-                      maxLines: 12,
-                      maxLength: 4000,
-                      enabled: !widget.app.busy,
-                      decoration: InputDecoration(
-                        labelText: s.apiDescription,
-                        alignLabelWithHint: true,
-                      ),
-                      validator: (value) => (value ?? '').trim().length < 10
-                          ? s.errorDescription
-                          : null,
-                    ),
-                    const Gap(16),
-                    TextFormField(
-                      key: const Key('api-request-timing'),
-                      controller: _timingDisplay,
-                      readOnly: true,
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      enabled: !widget.app.busy,
-                      onTap: _pickCompletionDate,
-                      validator: (_) => _completionDate == null
-                          ? s.apiPickCompletionDate
-                          : null,
-                      decoration: InputDecoration(
-                        labelText: s.apiTiming,
-                        hintText: s.apiPickCompletionDate,
-                        suffixIcon: IconButton(
-                          key: const Key('api-pick-completion-date'),
-                          tooltip: s.apiPickCompletionDate,
-                          onPressed: widget.app.busy
-                              ? null
-                              : _pickCompletionDate,
-                          icon: const Icon(Icons.calendar_month_outlined),
+                    OpcLabeledField(
+                      label: s.apiDescription,
+                      child: ApiLengthCounter(
+                        controller: _description,
+                        maxLength: 4000,
+                        enabled: !widget.app.busy && _fullEdit,
+                        builder: (overLimit) => TextFormField(
+                          key: const Key('api-request-description'),
+                          decoration: InputDecoration(
+                            errorText: overLimit ? '' : null,
+                          ),
+                          controller: _description,
+                          minLines: 6,
+                          maxLines: 12,
+                          maxLength: 4000,
+                          buildCounter: ApiLengthCounter.inputCounter,
+                          enabled: !widget.app.busy && _fullEdit,
+                          validator: (value) => (value ?? '').trim().length < 10
+                              ? s.errorDescription
+                              : null,
                         ),
                       ),
                     ),
+                    const Gap(16),
+                    ApiRequestDateField(
+                      fieldKey: 'api-request-timing',
+                      pickerKey: 'api-pick-completion-date',
+                      label: s.apiTiming,
+                      value: _timing.text,
+                      enabled: _canEdit && !widget.app.busy,
+                      onChanged: (value) =>
+                          setState(() => _timing.text = value),
+                    ),
+                    const Gap(12),
+                    Text(
+                      s.requestMilestoneHint,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const Gap(12),
+                    for (final indexed in [
+                      (
+                        'prototype',
+                        s.requestPrototypeDate,
+                        _prototypeDate,
+                        (DateTime? date) => _prototypeDate = date,
+                      ),
+                      (
+                        'first-test',
+                        s.requestFirstTestDate,
+                        _firstTestDate,
+                        (DateTime? date) => _firstTestDate = date,
+                      ),
+                      (
+                        'integration',
+                        s.requestIntegrationDate,
+                        _integrationDate,
+                        (DateTime? date) => _integrationDate = date,
+                      ),
+                      (
+                        'launch-test',
+                        s.requestLaunchTestDate,
+                        _launchTestDate,
+                        (DateTime? date) => _launchTestDate = date,
+                      ),
+                    ].asMap().entries) ...[
+                      ApiRequestDateField(
+                        fieldKey: 'api-request-${indexed.value.$1}',
+                        label: indexed.value.$2,
+                        value: indexed.value.$3 == null
+                            ? ''
+                            : requestDateValue(indexed.value.$3!),
+                        optional: true,
+                        firstDate: _dateFloor(indexed.key),
+                        lastDate: _dateCeiling(indexed.key),
+                        enabled:
+                            _canEdit &&
+                            !widget.app.busy &&
+                            parseRequestDate(_timing.text) != null,
+                        onChanged: (value) => setState(
+                          () => indexed.value.$4(parseRequestDate(value)),
+                        ),
+                      ),
+                      const Gap(12),
+                    ],
                     const Gap(8),
-                    TextFormField(
-                      key: const Key('api-request-budget'),
-                      controller: _budget,
-                      maxLength: 500,
-                      validator: (v) =>
-                          (v ?? '').trim().isEmpty ? s.apiRequired : null,
-                      decoration: InputDecoration(labelText: s.apiBudget),
+                    OpcLabeledField(
+                      label: s.apiBudget,
+                      child: ApiLengthCounter(
+                        controller: _budget,
+                        maxLength: 500,
+                        enabled: !widget.app.busy && _fullEdit,
+                        builder: (overLimit) => TextFormField(
+                          key: const Key('api-request-budget'),
+                          decoration: InputDecoration(
+                            errorText: overLimit ? '' : null,
+                          ),
+                          controller: _budget,
+                          maxLength: 500,
+                          buildCounter: ApiLengthCounter.inputCounter,
+                          maxLines: null,
+                          enabled: !widget.app.busy && _fullEdit,
+                          validator: (v) =>
+                              (v ?? '').trim().isEmpty ? s.apiRequired : null,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -305,14 +457,16 @@ class _ApiRequestPageState extends State<ApiRequestPage> {
               ApiFileList(
                 app: widget.app,
                 files: _files,
-                onRemove: (file) => setState(() => _files.remove(file)),
+                onRemove: _canEdit
+                    ? (file) => setState(() => _files.remove(file))
+                    : null,
               ),
               PrimaryButton(
                 key: const Key('api-file-pick'),
                 label: s.apiPickFile,
                 icon: Icons.attach_file,
                 secondary: true,
-                onPressed: widget.app.busy ? null : _pick,
+                onPressed: widget.app.busy || !_canEdit ? null : _pick,
               ),
               const Gap(12),
               InfoNote(s.apiUploaded),
@@ -432,110 +586,174 @@ class _ApiDeliveryPageState extends State<ApiDeliveryPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextFormField(
-                      key: const Key('api-source-repository'),
-                      controller: _repoUrl,
-                      enabled: _sourceId == null,
-                      decoration: InputDecoration(labelText: s.apiSourceRepo),
-                      validator: (value) {
-                        if (_sourceId != null) return null;
-                        final uri = Uri.tryParse(value ?? '');
-                        return uri != null &&
-                                uri.scheme == 'https' &&
-                                uri.host.isNotEmpty &&
-                                uri.userInfo.isEmpty &&
-                                !uri.hasFragment
-                            ? null
-                            : s.errorSource;
-                      },
+                    OpcLabeledField(
+                      label: s.apiSourceRepo,
+                      child: TextFormField(
+                        key: const Key('api-source-repository'),
+                        controller: _repoUrl,
+                        enabled: _sourceId == null,
+                        maxLines: null,
+                        keyboardType: TextInputType.url,
+                        textInputAction: TextInputAction.next,
+                        validator: (value) {
+                          if (_sourceId != null) return null;
+                          final uri = Uri.tryParse(value ?? '');
+                          return uri != null &&
+                                  uri.scheme == 'https' &&
+                                  uri.host.isNotEmpty &&
+                                  uri.userInfo.isEmpty &&
+                                  !uri.hasFragment
+                              ? null
+                              : s.errorSource;
+                        },
+                      ),
                     ),
                     const Gap(16),
-                    TextFormField(
-                      key: const Key('api-source-commit'),
-                      controller: _commit,
-                      enabled: _sourceId == null,
-                      decoration: InputDecoration(labelText: s.apiSourceCommit),
-                      validator: (value) =>
-                          _sourceId != null ||
-                              RegExp(
-                                r'^[a-f0-9]{40}([a-f0-9]{24})?$',
-                              ).hasMatch(value ?? '')
-                          ? null
-                          : s.errorSource,
+                    OpcLabeledField(
+                      label: s.apiSourceCommit,
+                      child: TextFormField(
+                        key: const Key('api-source-commit'),
+                        controller: _commit,
+                        enabled: _sourceId == null,
+                        maxLines: null,
+                        validator: (value) =>
+                            _sourceId != null ||
+                                RegExp(
+                                  r'^[a-f0-9]{40}([a-f0-9]{24})?$',
+                                ).hasMatch(value ?? '')
+                            ? null
+                            : s.errorSource,
+                      ),
                     ),
                     if (_files.isNotEmpty) ...[
                       const Gap(16),
-                      DropdownButtonFormField<String>(
-                        key: ValueKey(_sourceId),
-                        initialValue: _sourceId,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: s.apiSourceFile),
-                        items: [
-                          DropdownMenuItem(
-                            value: null,
-                            child: Text(s.apiSourceRepo),
-                          ),
-                          for (final f in _files)
+                      OpcLabeledField(
+                        label: s.apiSourceFile,
+                        child: DropdownButtonFormField<String>(
+                          key: ValueKey(_sourceId),
+                          initialValue: _sourceId,
+                          isExpanded: true,
+                          isDense: false,
+                          itemHeight: null,
+                          selectedItemBuilder: (_) => [
+                            if (_sourceId == null)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                child: Text(s.apiSourceRepo),
+                              )
+                            else
+                              const SizedBox.shrink(),
+                            for (final file in _files)
+                              if (file.id == _sourceId)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: Text(file.name),
+                                )
+                              else
+                                const SizedBox.shrink(),
+                          ],
+                          items: [
                             DropdownMenuItem(
-                              value: f.id,
-                              child: Text(
-                                f.name,
-                                overflow: TextOverflow.ellipsis,
+                              value: null,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                child: Text(s.apiSourceRepo),
                               ),
                             ),
-                        ],
-                        onChanged: (value) => setState(() => _sourceId = value),
+                            for (final f in _files)
+                              DropdownMenuItem(
+                                value: f.id,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: Text(f.name),
+                                ),
+                              ),
+                          ],
+                          onChanged: (value) =>
+                              setState(() => _sourceId = value),
+                        ),
                       ),
                     ],
                     if (_sourceId == null) ...[
                       const Gap(16),
-                      TextFormField(
-                        key: const Key('api-source-archive-ref'),
-                        controller: _archiveRef,
-                        decoration: InputDecoration(
-                          labelText: s.apiSourceArchiveRef,
+                      OpcLabeledField(
+                        label: s.apiSourceArchiveRef,
+                        child: TextFormField(
+                          key: const Key('api-source-archive-ref'),
+                          controller: _archiveRef,
+                          minLines: 2,
+                          maxLines: null,
+                          validator: required,
                         ),
-                        validator: required,
                       ),
                     ],
                     const Gap(20),
-                    TextFormField(
-                      key: const Key('api-delivery-guide'),
-                      controller: _guide,
-                      minLines: 3,
-                      maxLines: 8,
-                      maxLength: 12000,
-                      decoration: InputDecoration(
-                        labelText: s.apiGuide,
-                        alignLabelWithHint: true,
+                    OpcLabeledField(
+                      label: s.apiGuide,
+                      child: ApiLengthCounter(
+                        controller: _guide,
+                        maxLength: 12000,
+                        builder: (overLimit) => TextFormField(
+                          key: const Key('api-delivery-guide'),
+                          decoration: InputDecoration(
+                            errorText: overLimit ? '' : null,
+                          ),
+                          controller: _guide,
+                          minLines: 3,
+                          maxLines: 8,
+                          maxLength: 12000,
+                          buildCounter: ApiLengthCounter.inputCounter,
+                          validator: required,
+                        ),
                       ),
-                      validator: required,
                     ),
                     const Gap(12),
-                    TextFormField(
-                      key: const Key('api-delivery-tests'),
-                      controller: _tests,
-                      minLines: 3,
-                      maxLines: 8,
-                      maxLength: 12000,
-                      decoration: InputDecoration(
-                        labelText: s.apiTestEvidence,
-                        alignLabelWithHint: true,
+                    OpcLabeledField(
+                      label: s.apiTestEvidence,
+                      child: ApiLengthCounter(
+                        controller: _tests,
+                        maxLength: 12000,
+                        builder: (overLimit) => TextFormField(
+                          key: const Key('api-delivery-tests'),
+                          decoration: InputDecoration(
+                            errorText: overLimit ? '' : null,
+                          ),
+                          controller: _tests,
+                          minLines: 3,
+                          maxLines: 8,
+                          maxLength: 12000,
+                          buildCounter: ApiLengthCounter.inputCounter,
+                          validator: required,
+                        ),
                       ),
-                      validator: required,
                     ),
                     const Gap(12),
-                    TextFormField(
-                      key: const Key('api-delivery-note'),
-                      controller: _note,
-                      minLines: 3,
-                      maxLines: 8,
-                      maxLength: 12000,
-                      decoration: InputDecoration(
-                        labelText: s.apiDeliveryNote,
-                        alignLabelWithHint: true,
+                    OpcLabeledField(
+                      label: s.apiDeliveryNote,
+                      child: ApiLengthCounter(
+                        controller: _note,
+                        maxLength: 12000,
+                        builder: (overLimit) => TextFormField(
+                          key: const Key('api-delivery-note'),
+                          decoration: InputDecoration(
+                            errorText: overLimit ? '' : null,
+                          ),
+                          controller: _note,
+                          minLines: 3,
+                          maxLines: 8,
+                          maxLength: 12000,
+                          buildCounter: ApiLengthCounter.inputCounter,
+                          validator: required,
+                        ),
                       ),
-                      validator: required,
                     ),
                   ],
                 ),

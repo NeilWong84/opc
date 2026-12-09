@@ -57,6 +57,8 @@ class LiveUiRepository extends MockOpcRepository
   WorkItem item = record();
   RequestDraft? saved;
   RequestDraft? submitted;
+  RequestDraft? updated;
+  String? updatedId;
   Delivery? delivery;
   bool offline = false;
   bool failDelivery = false;
@@ -136,6 +138,12 @@ class LiveUiRepository extends MockOpcRepository
   Future<WorkItem> submitRequest(RequestDraft request) async {
     submitted = request;
     return item;
+  }
+
+  @override
+  Future<void> updateRequest(String id, RequestDraft request) async {
+    updatedId = id;
+    updated = request;
   }
 
   @override
@@ -481,6 +489,62 @@ void main() {
       isEmpty,
     );
   });
+
+  for (final language in ['zh', 'ja']) {
+    testWidgets(
+      'voided request keeps its reason and history read-only in $language',
+      (tester) async {
+        final repo = LiveUiRepository();
+        repo.item = WorkItem(
+          id: 'request-1',
+          title: '受付管理',
+          description: '顧客依頼',
+          category: 'development',
+          duration: '',
+          ownerId: 'customer-1',
+          status: WorkStatus.needsInfo,
+          intakeState: 'needs_info',
+          customerEditMode: 'none',
+          question: '以前の質問',
+          voidedAt: DateTime.utc(2026, 11, 26),
+          voidReason: '重複した依頼',
+          createdAt: DateTime.utc(2026, 11, 22),
+          messages: [
+            ChatMessage(
+              author: '顧客',
+              text: '以前の連絡',
+              sentAt: DateTime.utc(2026, 11, 23),
+            ),
+          ],
+        );
+        final app = AppController(repo);
+        addTearDown(app.dispose);
+        await app.setLocale(Locale(language));
+        await tester.pumpWidget(host(app, ApiWorkspace(app: app)));
+        await tester.pumpAndSettle();
+        await tapKey(tester, 'tab-1');
+        final card = find.byKey(const ValueKey('api-item-request-1'));
+        final stopped = language == 'zh' ? '已停止受理' : '受付停止';
+        expect(
+          find.descendant(of: card, matching: find.text(stopped)),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: card, matching: find.textContaining('重複した依頼')),
+          findsOneWidget,
+        );
+        await tester.ensureVisible(card);
+        await tester.tap(card);
+        await tester.pumpAndSettle();
+        expect(find.textContaining(stopped), findsWidgets);
+        expect(find.textContaining('重複した依頼'), findsOneWidget);
+        expect(find.text('以前の連絡'), findsOneWidget);
+        expect(find.byKey(const Key('api-edit-request')), findsNothing);
+        expect(find.byKey(const Key('api-message-input')), findsNothing);
+        expect(find.byKey(const Key('api-message-send')), findsNothing);
+      },
+    );
+  }
 
   testWidgets('customer can answer a clarification during active cooperation', (
     tester,

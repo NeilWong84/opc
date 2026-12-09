@@ -1,5 +1,17 @@
 # OPC APPClient
 
+2026-11-26 客户需求停止受理与恢复。客户在本人需求列表和详情可查看「已停止受理」及后台填写的原因，并可继续查看原文、附件和历史沟通。停止受理期间，手机端收起修改、补充答复和发送消息的入口，工作台移出该需求的待办。超级管理员恢复后，下次刷新会按原受理及审核进度重新展示。站内通知提供中日语状态标题，客户可见原因按审核人员填写的原文展示。Android build 10 为本次配套版本。
+
+2026-11-11 页面复查：中文／日文、320／360／411dp、1／1.3／1.5／2倍字号及横屏1872组合通过，补查新工作台、四阶段及项目时间轴。修复阶段表单／弹窗标签裁切、等待责任方筛选淡出和宽扩展名附件封面溢出，保留完整字号、正文及触区；同步收紧当前验收待办与交付版本匹配。完整Flutter849项及静态分析通过，432张全页截图和修复前后证据已复核。仅本地代码与编译核验，未更新线上或手机安装包，详见[本轮复查记录](../Docs/testing/app-layout-recheck-2026-11-11.md)。
+
+2026-11-11：客户工作台与项目详情联动已完成本地代码交付。首页待办／等待事项使用服务端责任方队列、总数和分页；项目概览复用当前阶段板，阶段勾选来自真实 `confirmedStageKeys`，不按 `index < confirmedCount` 推断。待办打开后定向复核当前需求、成果版本和权限，历史或缺失成果不能误操作当前版本；阶段变更按服务端 `can_approve`／`can_reject` 分别开放确认与拒绝。项目记录按需展开、分页替换并翻译受控事件／决定码，客户未公开最终交付仍仅显示等待状态。详情和返回项目不新增逐项目阶段板／时间轴扇出；首页手动刷新及恢复前台仍更新既有项目、审核和真实消息快照。中日各848条文案已生成，旧承接提示已在本地修正；无新能力的历史测试替身保留既有路径，真实接口失败不会降级为旧数据或Mock成功。
+
+本轮完整Flutter **801项测试和静态分析通过**，实现及范围见[手机工作台与项目导航](../Docs/development/app-workbench-project-navigation.md)，验证见[2026-11-11本地交付记录](../Docs/testing/app-workbench-project-navigation-2026-11-11.md)。本轮未部署、未修改生产环境，也未更新线上或已安装的build9；既有线上版本及下方历史设备／发布记录保持各自原适用范围。
+
+2026-10-29：已协作完成单条测试需求从双审、发布、承接、四阶段提交与客户确认到最终验收的真实API流程，并使用普通build9核对手机19个业务检查点、22条角色观察。双方最终详情及统计一致，测试账号已退出、安装包哈希保持；手机旧承接提示与后台条件提示两处文案问题如实保留待修复。手机实际操作为登录、导航、刷新、TXT预览和退出，业务写入由后管会话统一执行。详见[手机流程实测](../Docs/testing/app-workflow-e2e-2026-10-29.md)。
+
+2026-10-29：新增[项目四阶段成果与客户确认](../Docs/development/project-milestone-workflow.md)。项目详情进入“查看四阶段进度”，承接者提交固定版本，客户本人确认／退回；变更按客户确认的影响清单重开。历史项目标记兼容，新项目强制四阶段。中日真实语言包与文件预览／保存复用；操作仅刷新当前需求。用户随后授权部署，远程服务已升级为 `20261029-workflow01`、ready13；普通release `0.1.0 (9)` 已构建并保留数据覆盖安装到冷重启的模拟器，MainActivity及登录画面正常，未代用户登录。包名、校验值和设备证据见[阶段验证记录](../Docs/testing/app-project-milestones-2026-10-29.md)。
+
 2026-10-27：[Codemagic iOS 无签名构建](../Docs/deployment/ios-codemagic-unsigned.md) 已完成。公开仓库 `NeilWong84/opc` 的 main 已接入，GitHub App 仅授权 opc；第2次构建 `6ae01d3f4a72334e32e59306` 使用 `f3fc2ea`，4分41秒完成静态检查、388项云端测试、Xcode release 无签名编译及导出。用户已下载应用 ZIP 与日志包至 `D:\Administrator\Desktop`，CRC／SHA256 核验通过，`ios/Podfile.lock` 已取回；应用为 `jp.opc.opcApp`、`0.1.0 (2)`、最低 iOS 13.0。尚未签名、真机验证或 TestFlight 分发。
 
 Flutter + Dart 手机端，包含客户与内部承接者完整移动业务入口，支持日语／简体中文和系统／浅色／深色主题。视觉继续沿用 [MasterGo V1](../Mockup/app-v1-mastergo/README.md) 的语义配色、卡片、导航与资料浏览设计。
@@ -38,6 +50,16 @@ Android 工程标识 `jp.opc.opc_app`；iOS 为 `jp.opc.opcApp`。Android releas
 2026-10-26 已按用户要求生成云端 Android Release 测试包，后端为 `https://43.165.191.156/`，版本 `0.1.0 (3)`。安装包及 SHA256 位于 `build/packages/OPC-0.1.0-build3-android-cloud-20261026-release.apk`；沿用现有测试签名，未覆盖本机模拟器。构建命令与实际验证见[云端 APK 记录](../Docs/testing/app-cloud-apk-2026-10-26.md)。
 
 ## 真实业务操作
+
+- 2026-10-27 build8完成中日文、窄屏／大字体／横屏的真实字形布局复查：页头按测量结果将操作与大标题分行；日期必要时使用紧凑本地显示并移除隐藏hint预留空白，ISO值不变；验证提示与字符计数各占完整行，保留原字符上限、错误色和语义；确认弹窗与未配置页面可滚动。build7紧凑附件卡保留。完整Flutter725项及静态分析通过，36状态×52组合＝1872全页检查通过，末轮日期相关260组合复验通过；使用真实Android字体渲染432张全页＋4张局部截图并查看18张拼图，这些是本机控件渲染，不是实体真机截图。UTC `2026-10-27T14:30:56Z` 官网及current发布 `20261027-mobile-audit01`，公开 `0.1.0 (8)`，包名 `OPC-0.1.0-build8-android-layout-audit-20261027-release.apk`，57,395,955字节，SHA256 `cae3b02b11cce13a926703d8a86990eeb522d6274450de3cd6f4bbd88c4244df`。仅website变更，后端 `20261027-admin-review01`、管理前端 `20261027-admin-heading01`、PG及网关容器ID与StartedAt保持，ready仍为11，无迁移；旧build7／6／5／4／3 URL保留，共六份公开包。17项公网检查全部通过，覆盖中日下载页build8、release、完整APK／响应头／Range、旧包校验和与Range及ready11，无业务写入；emulator-5554于UTC `14:32:20` 保留数据覆盖安装版本8，firstInstallTime不变，base.apk完整SHA256与官网／本地交付包一致，MainActivity冷启动及前台进程正常，未代用户登录。详见[本轮布局复查](../Docs/testing/app-layout-audit-2026-10-27.md)。
+
+- 2026-10-27 build7阶段修复build6附件卡片过高及Office标记横向拉伸的回归，当前统一为紧凑横排：62×76封面、30×32的W／X／P标记、48×76默认箭头区域；文件名、大小和状态仍按系统字号完整换行，长名／大字可自然增高。新增12项几何与交互检查，完整Flutter633项及静态分析通过。UTC `12:24:29Z` 仅官网发布 `20261027-file-card01`，公开包 `0.1.0 (7)`、57,379,571字节、SHA256 `a56347b49e47266887e2d17fc961ab843a412f996b35b1037fe9e29f56888bc6`；旧build6／5／4／3下载保留。emulator-5554保留数据覆盖安装版本7，冷启动／前台正常，已安装`base.apk`完整哈希一致、首次安装时间不变。其他四服务ID及StartedAt保持，`ready`仍为11，无迁移。详见[附件卡片紧凑修复](../Docs/testing/app-file-card-compact-fix-2026-10-27.md)。
+
+- 2026-10-27 build6阶段完成全局响应式修复，Flutter621项及静态分析通过：主题按实际文字宽度横排／整体纵排，保留完整单行与系统缩放；页头、表单标签、相关操作和统计适配窄屏／大字体／横屏，键盘与旋转保留输入状态，底栏完整单行。其中附件卡片纵向方案已由build7紧凑横排替代。UTC `11:43:01Z` 当时仅官网发布 `20261027-mobile-layout02`，公开包为 `0.1.0 (6)`，57,379,571字节，SHA256 `8c5ecb7edb1946a6ba51b2e9131196f61dfbf5ec64e36fe232a914f055d06195`；模拟器版本6及安装原件核验记录保留为历史。页面矩阵、真实字形截图及设备边界见[响应式布局验证](../Docs/testing/app-responsive-layout-2026-10-27.md)。
+
+- 2026-10-27 客户需求增加原型交付、首测交付、集成交付、上线测试四个可选日期，最新规则为 **原型≤首测≤集成≤上线测试≤期望完成**，忽略空项比较、允许同日。等待承接时可完整修订并重新审核；进行中的相应状态仅允许日期和当前客户私有附件增删，待验收／完成等阶段只读。客户与承接者详情显示有权读取的计划时间轴，客户计划不改协议期限。此前010及配套后端已发布东京线上测试环境，官网日中下载页提供云端API目标build4，公网下载校验及真实账号新契约检查通过；随后按用户要求已保留数据覆盖安装模拟器build4，版本、APK校验值和启动状态通过；本机持久库与8001未更新。详见[里程碑与编辑规则](../Docs/development/customer-request-milestones.md)及[build4发布验证](../Docs/testing/customer-request-milestones-2026-10-27.md)。
+
+- 2026-10-27 顺序更正通过Flutter423项、后端228项验证，并于UTC `07:29:17Z` 发布云端测试环境 `20261027-milestone-order01`，已应用011、`ready`／11，三项顺序约束已验证、旧违规0。当时官网提供 `0.1.0 (5)`，保留旧build4／build3下载；随后emulator-5554保留数据覆盖安装build5，版本5及冷启动正常、首次安装时间不变，此阶段记录保留为历史。日历选择范围由前序已填日期最大值、后序已填日期最小值共同限定；完成日期可缩短，超出节点保留并提示，保存前调整或清除，不自动截断。旧乱序计划仍显示原日期并提示修正，011不改不可变历史。详见[顺序更新验证](../Docs/testing/customer-request-milestone-order-2026-10-27.md)。
 
 - 2026-10-26 客户提交需求的“期望完成时间”改为日历选择；字段不再自由输入，点击字段或图标选择日期，新选值按 `YYYY-MM-DD` 保存。旧草稿文字保留，正式提交前提示选择具体日期；中日显示及取消恢复见[日期选择验证](../Docs/testing/app-request-completion-date-2026-10-26.md)。
 
@@ -82,11 +104,14 @@ Android 工程标识 `jp.opc.opc_app`；iOS 为 `jp.opc.opcApp`。Android releas
 | `lib/data/repository.dart`、`models.dart` | RemoteOpcRepository 与纯 Dart 数据模型 |
 | `lib/features/auth_page.dart` | 真实注册登录、双语切换、密码校验 |
 | `lib/features/api_workspace.dart` | 工作台、大厅／项目、通知、设置、网络异常与刷新 |
+| `lib/data/workbench_models.dart`、`features/api_customer_workbench.dart`、`api_workbench_widgets.dart` | 服务端责任方待办／等待队列、独立分页、真实阶段确认键及受控中日标签 |
+| `lib/features/api_project_overview.dart`、`api_project_timeline.dart`、`api_milestone_page.dart` | 当前项目概览、按需分页记录、阶段／成果深链及历史版本操作门禁 |
 | `lib/features/api_work_page.dart` | 当前范围、合作确认、澄清／消息、成果与验收 |
 | `lib/features/api_forms.dart` | 需求／草稿、固定版本交付、真实文件选择上传 |
 | `lib/features/api_file_page.dart`、`core/reference_download.dart` | 真实预览、权限恢复、原件保存与原生打开导出 |
 | `test/api_repository_test.dart` | 真实适配器 HTTP 契约、服务错误、幂等与权限测试 |
 | `test/api_ui_test.dart` | API 模式表单、范围确认、验收、消息、双语主题、离线、会话失效测试 |
+| `test/workbench_repository_test.dart`、`customer_workbench_test.dart`、`workbench_widgets_test.dart`、`api_project_detail_test.dart` | 真实待办与时间轴契约、首页分页及刷新、未知码回退、历史版本隔离、会话晚响应及窄屏双语验证 |
 | `integration_test/real_api_smoke_test.dart` | Android 真实 HTTP／PostgreSQL 业务闭环 |
 | `integration_test/provider_claim_flow_test.dart` | 承接者首页计数、大厅检索、客户确认条款、一键承接与提交交付物的 Android 真实全流程 |
 | `tool/verify_normal_apk.py` | 普通 debug 包入口及测试代码／测试凭据排除检查；避免集成包误交付 |
@@ -106,7 +131,7 @@ Set-Location D:\OPC\BackendService
 
 ## 双语维护
 
-`lib/l10n/parts/*_{ja,zh}.json` 是唯一界面文案源，当前中日各 616 条。运行 `python tool/merge_l10n.py`、`flutter gen-l10n` 后提交生成结果，不手工修改生成的 Dart 文件。登录页／个人设置的语言选择通过 SharedPreferences 保存；默认日语，退出与重启后保留语言。切换界面语言不翻译客户原文、聊天、文件名和条款，也不改变 JST、JPY、权限或业务版本。
+`lib/l10n/parts/*_{ja,zh}.json` 是唯一界面文案源，当前中日各 848 条。运行 `python tool/merge_l10n.py`、`flutter gen-l10n` 后提交生成结果，不手工修改生成的 Dart 文件。登录页／个人设置的语言选择通过 SharedPreferences 保存；默认日语，退出与重启后保留语言。切换界面语言不翻译客户原文、聊天、文件名和条款，也不改变 JST、JPY、权限或业务版本。
 
 ## 历史 Mock 与旧设备证据
 

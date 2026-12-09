@@ -5,6 +5,7 @@ import '../core/widgets.dart';
 import '../data/models.dart';
 import '../data/provider_overview.dart';
 import '../l10n/strings.dart';
+import 'api_flow_charts.dart';
 
 class ApiProviderHome extends StatelessWidget {
   const ApiProviderHome({
@@ -25,17 +26,25 @@ class ApiProviderHome extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = l10n(context);
     final c = AppColors.of(context);
+    final fc = FlowChartColors.of(context);
     final groups = [
       (
         ProviderProjectFilter.communicating,
         s.providerCommunicating,
         Icons.chat_bubble_outline,
+        fc.amber,
       ),
-      (ProviderProjectFilter.active, s.homeActive, Icons.work_outline),
+      (
+        ProviderProjectFilter.active,
+        s.homeActive,
+        Icons.work_outline,
+        fc.teal,
+      ),
       (
         ProviderProjectFilter.delivered,
         s.providerDelivered,
         Icons.inventory_2_outlined,
+        fc.green,
       ),
     ];
     return Column(
@@ -66,39 +75,26 @@ class ApiProviderHome extends StatelessWidget {
           ),
         ),
         const Gap(16),
-        LayoutBuilder(
-          builder: (context, constraints) => Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final (filter, label, icon) in groups)
-                SizedBox(
-                  width: constraints.maxWidth >= 600
-                      ? (constraints.maxWidth - 20) / 3
-                      : (constraints.maxWidth - 10) / 2,
-                  child: OpcCard(
-                    key: ValueKey('provider-stat-${filter.name}'),
-                    onTap: () => onFilter(filter),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(icon, color: c.primary),
-                        const Gap(8),
-                        Text(
-                          '${overview.filtered(filter).length}',
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        Text(label),
-                      ],
-                    ),
-                  ),
+        OpcCard(
+          child: OpcPipelineBarChart(
+            title: s.flowPipelineTitle,
+            hint: s.flowPipelineTapHint,
+            rows: [
+              for (final (filter, label, icon, color) in groups)
+                OpcPipelineRow(
+                  keyName: 'provider-stat-${filter.name}',
+                  label: label,
+                  count: overview.filtered(filter).length,
+                  color: color,
+                  icon: icon,
+                  onTap: () => onFilter(filter),
                 ),
             ],
           ),
         ),
         const Gap(12),
         InfoNote(s.providerDeliveredHelp),
-        for (final (filter, label, _) in groups) ...[
+        for (final (filter, label, _, _) in groups) ...[
           const Gap(24),
           SectionLabel(label),
           const Gap(12),
@@ -118,11 +114,7 @@ class ApiProviderHome extends StatelessWidget {
                   Text(statusText(item)),
                   if (item.messages.isNotEmpty) ...[
                     const Gap(8),
-                    Text(
-                      item.messages.last.text,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    Text(item.messages.last.text),
                   ],
                 ],
               ),

@@ -141,30 +141,31 @@ class _FullscreenMediaState extends State<_FullscreenMedia> {
         valueListenable: widget.access,
         builder: (context, access, _) {
           final s = l10n(context);
-          return Column(
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    key: const Key('media-fullscreen-back'),
-                    tooltip: s.mediaExitFullscreen,
-                    color: Colors.white,
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back),
-                  ),
-                  if (access == MediaAccess.allowed)
-                    Expanded(
-                      child: Text(
-                        widget.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white),
-                      ),
+          return SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    IconButton(
+                      key: const Key('media-fullscreen-back'),
+                      tooltip: s.mediaExitFullscreen,
+                      color: Colors.white,
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.arrow_back),
                     ),
-                ],
-              ),
-              Expanded(
-                child: access == MediaAccess.allowed
+                    if (access == MediaAccess.allowed)
+                      Expanded(
+                        child: Text(
+                          widget.name,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                      ),
+                  ],
+                ),
+                access == MediaAccess.allowed
                     ? _MediaView(
                         controller: widget.controller,
                         access: widget.access,
@@ -172,16 +173,19 @@ class _FullscreenMediaState extends State<_FullscreenMedia> {
                         fullscreen: true,
                         onFullscreen: () => Navigator.pop(context),
                       )
-                    : Center(
-                        child: access == MediaAccess.checking
-                            ? const CircularProgressIndicator()
-                            : Text(
-                                s.apiFileUnavailable,
-                                style: const TextStyle(color: Colors.white),
-                              ),
+                    : Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Center(
+                          child: access == MediaAccess.checking
+                              ? const CircularProgressIndicator()
+                              : Text(
+                                  s.apiFileUnavailable,
+                                  style: const TextStyle(color: Colors.white),
+                                ),
+                        ),
                       ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
@@ -259,9 +263,17 @@ class _MediaView extends StatelessWidget {
           ],
         );
         return Column(
-          mainAxisSize: fullscreen ? MainAxisSize.max : MainAxisSize.min,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            if (fullscreen) Expanded(child: Center(child: screen)) else screen,
+            if (fullscreen)
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * .6,
+                ),
+                child: screen,
+              )
+            else
+              screen,
             _MediaControls(
               controller: controller,
               access: access,
@@ -417,12 +429,13 @@ class _MediaControlsState extends State<_MediaControls> {
               ),
             ),
         ],
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
             child: Text(
               '${value.playbackSpeed == value.playbackSpeed.roundToDouble() ? value.playbackSpeed.toInt() : value.playbackSpeed}×',
+              textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white, fontSize: 13),
             ),
           ),
@@ -446,13 +459,14 @@ class _MediaControlsState extends State<_MediaControls> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 16,
+            runSpacing: 4,
             children: [
-              Expanded(
-                child: Text(
-                  mediaTime(Duration(milliseconds: position.round())),
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
-                ),
+              Text(
+                mediaTime(Duration(milliseconds: position.round())),
+                style: const TextStyle(color: Colors.white, fontSize: 12),
               ),
               Text(
                 mediaTime(value.duration),
@@ -487,21 +501,15 @@ class _MediaControlsState extends State<_MediaControls> {
                   : null,
             ),
           ),
-          LayoutBuilder(
-            builder: (context, constraints) => constraints.maxWidth < 288
-                ? Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: play,
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: tools,
-                      ),
-                    ],
-                  )
-                : Row(children: [...play, const Spacer(), ...tools]),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 16,
+            runSpacing: 4,
+            children: [
+              Wrap(alignment: WrapAlignment.center, children: play),
+              Wrap(alignment: WrapAlignment.center, children: tools),
+            ],
           ),
         ],
       ),

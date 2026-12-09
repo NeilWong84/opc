@@ -94,10 +94,37 @@ class FileTypeCover extends StatelessWidget {
     final ext = name.contains('.')
         ? name.split('.').last.toUpperCase()
         : 'FILE';
+    final extensionStyle = TextStyle(
+      fontSize: 9,
+      height: 1.2,
+      fontWeight: FontWeight.w800,
+      letterSpacing: .6,
+      color: color,
+    );
+    var extensionLabel = ext.isEmpty || ext.length > 7 ? 'FILE' : ext;
+    final inheritedStyle = DefaultTextStyle.of(
+      context,
+    ).style.merge(extensionStyle);
+    final painter = TextPainter(
+      text: TextSpan(
+        text: extensionLabel,
+        style: MediaQuery.boldTextOf(context)
+            ? inheritedStyle.copyWith(fontWeight: FontWeight.bold)
+            : inheritedStyle,
+      ),
+      textDirection: Directionality.of(context),
+      locale: Localizations.localeOf(context),
+      textScaler: TextScaler.noScaling,
+    )..layout();
+    // The cover has 44px inside its border and padding. Wide seven-character
+    // extensions can wrap despite the length guard and stretch the artwork.
+    if (painter.width > 44) extensionLabel = 'FILE';
+    painter.dispose();
     return ExcludeSemantics(
       child: Container(
         width: 62,
         height: 76,
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           gradient: LinearGradient(
@@ -111,6 +138,7 @@ class FileTypeCover extends StatelessWidget {
           border: Border.all(color: color.withValues(alpha: .18)),
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (kind.letter != null)
@@ -124,6 +152,8 @@ class FileTypeCover extends StatelessWidget {
                 ),
                 child: Text(
                   kind.letter!,
+                  // This excluded file-type mark is artwork, like the adjacent icons.
+                  textScaler: TextScaler.noScaling,
                   style: TextStyle(
                     fontSize: 22,
                     height: 1,
@@ -136,16 +166,11 @@ class FileTypeCover extends StatelessWidget {
               Icon(kind.icon, size: 32, color: color),
             const SizedBox(height: 6),
             Text(
-              ext.isEmpty || ext.length > 7 ? 'FILE' : ext,
-              maxLines: 1,
+              extensionLabel,
               textScaler: TextScaler.noScaling,
-              style: TextStyle(
-                fontSize: 9,
-                height: 1.2,
-                fontWeight: FontWeight.w800,
-                letterSpacing: .6,
-                color: color,
-              ),
+              maxLines: 1,
+              softWrap: false,
+              style: extensionStyle,
             ),
           ],
         ),
@@ -185,6 +210,54 @@ class ApiFileCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       side: BorderSide(color: color.withValues(alpha: c.dark ? .24 : .16)),
     );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(name, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 6),
+        Text(size, style: Theme.of(context).textTheme.bodySmall),
+        if (status != null) ...[
+          const SizedBox(height: 4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  warning
+                      ? Icons.shield_outlined
+                      : Icons.verified_user_outlined,
+                  size: 12,
+                  color: warning ? c.warning : c.secondary,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  status!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: warning ? c.warning : c.secondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+    final action =
+        trailing ??
+        SizedBox(
+          width: 48,
+          height: 76,
+          child: Center(
+            child: Icon(
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: c.secondary,
+            ),
+          ),
+        );
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Material(
@@ -197,66 +270,14 @@ class ApiFileCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+            padding: const EdgeInsets.all(12),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 FileTypeCover(name: name, mediaType: mediaType),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Tooltip(
-                        message: name,
-                        child: Text(
-                          name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(size, style: Theme.of(context).textTheme.bodySmall),
-                      if (status != null) ...[
-                        const SizedBox(height: 4),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Icon(
-                                warning
-                                    ? Icons.shield_outlined
-                                    : Icons.verified_user_outlined,
-                                size: 12,
-                                color: warning ? c.warning : c.secondary,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                status!,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: warning ? c.warning : c.secondary,
-                                    ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                trailing ??
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Icon(
-                        Icons.chevron_right_rounded,
-                        size: 20,
-                        color: c.secondary,
-                      ),
-                    ),
+                Expanded(child: details),
+                action,
               ],
             ),
           ),

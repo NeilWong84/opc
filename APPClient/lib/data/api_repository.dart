@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'api_client.dart';
 import 'models.dart';
 import 'repository.dart';
+import 'project_milestones.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -18,7 +19,11 @@ class _PendingCommand {
 
 /// PostgreSQL-backed mobile adapter. Reads are an explicitly refreshed snapshot;
 /// no Mock records or synthetic success enter the live repository.
-class ApiOpcRepository implements RemoteOpcRepository {
+class ApiOpcRepository
+    implements
+        RemoteOpcRepository,
+        ProjectMilestoneRepository,
+        WorkbenchRepository {
   ApiOpcRepository({
     required String baseUrl,
     http.Client? client,
@@ -251,6 +256,13 @@ class ApiOpcRepository implements RemoteOpcRepository {
             description: _str(saved['description']),
             timing: _str(saved['timing_text']),
             budget: _str(saved['budget_text']),
+            completionDate:
+                parseRequestDate(saved['completion_date']) ??
+                parseRequestDate(saved['timing_text']),
+            prototypeDate: parseRequestDate(saved['prototype_date']),
+            firstTestDate: parseRequestDate(saved['first_test_date']),
+            integrationDate: parseRequestDate(saved['integration_date']),
+            launchTestDate: parseRequestDate(saved['launch_test_date']),
             attachmentNames: files.map((f) => f.name).toList(),
             files: files,
           );
@@ -649,6 +661,32 @@ class ApiOpcRepository implements RemoteOpcRepository {
     return value.files.map((f) => f.id).toList();
   }
 
+  Json _scheduleBody(RequestDraft value, {bool requireCompletion = false}) {
+    final schedule = value.schedule;
+    final completion = schedule.completionDate;
+    if (requireCompletion && completion == null) {
+      throw const RepositoryException(
+        'invalid_schedule',
+        'Select a completion date',
+      );
+    }
+    if (!schedule.isChronological) {
+      throw const RepositoryException(
+        'invalid_schedule',
+        'Milestones must follow their order through the completion date',
+      );
+    }
+    String? encoded(DateTime? date) =>
+        date == null ? null : requestDateValue(date);
+    return {
+      'completion_date': encoded(completion),
+      'prototype_date': encoded(schedule.prototypeDate),
+      'first_test_date': encoded(schedule.firstTestDate),
+      'integration_date': encoded(schedule.integrationDate),
+      'launch_test_date': encoded(schedule.launchTestDate),
+    };
+  }
+
   /// A retry reuses both the idempotency key and the ORIGINAL expected version.
   /// Removing only after refresh makes a lost response or failed read safe to retry.
   Future<Json> _command(
@@ -704,6 +742,7 @@ class ApiOpcRepository implements RemoteOpcRepository {
       'timing_text': request.timing,
       'budget_text': request.budget,
       'file_ids': _fileIds(request),
+      ..._scheduleBody(request),
     };
     final result = await _command(
       'mobile/requests',
@@ -727,6 +766,7 @@ class ApiOpcRepository implements RemoteOpcRepository {
         'timing_text': request.timing,
         'budget_text': request.budget,
         'file_ids': _fileIds(request),
+        ..._scheduleBody(request),
       },
     );
     final saved = _map(result['draft']);
@@ -738,13 +778,57 @@ class ApiOpcRepository implements RemoteOpcRepository {
       description: _str(saved['description']),
       timing: _str(saved['timing_text']),
       budget: _str(saved['budget_text']),
+      completionDate:
+          parseRequestDate(saved['completion_date']) ??
+          parseRequestDate(saved['timing_text']),
+      prototypeDate: parseRequestDate(saved['prototype_date']),
+      firstTestDate: parseRequestDate(saved['first_test_date']),
+      integrationDate: parseRequestDate(saved['integration_date']),
+      launchTestDate: parseRequestDate(saved['launch_test_date']),
       files: files,
       attachmentNames: files.map((f) => f.name).toList(),
     );
   }
 
   @override
+  Future<void> updateRequest(String id, RequestDraft request) async {
+    _requireReadable(id);
+    _requireIntakeActive(id);
+    final user = _requireSession();
+    final row = _requestJson[id];
+    final mode = row?['customer_edit_mode'];
+    if (user.role != UserRole.customer ||
+        row == null ||
+        !['full', 'schedule_files'].contains(mode)) {
+      throw const RepositoryException(
+        'forbidden',
+        'Customer request editing is not permitted',
+      );
+    }
+    final schedule = _scheduleBody(request, requireCompletion: true);
+    final body = <String, dynamic>{
+      'expected_version': _int(row['row_version'], 1),
+      ...schedule,
+      'file_ids': _fileIds(request),
+      if (mode == 'full') ...{
+        'original_description': request.description,
+        'timing_text': request.timing,
+        'budget_text': request.budget,
+        'platform_code': request.platformCode,
+        'development_type_code': request.developmentTypeCode,
+      },
+    };
+    await _api.json(
+      'POST',
+      'mobile/requests/$id/${mode == 'full' ? 'revisions' : 'schedule'}',
+      body: body,
+    );
+    await refreshItem(id);
+  }
+
+  @override
   Future<void> answerQuestion(String id, String text) async {
+    _requireIntakeActive(id);
     final row = _requestJson[id];
     if (row == null) {
       throw const RepositoryException('not_found', 'Request not found');
@@ -769,6 +853,7 @@ class ApiOpcRepository implements RemoteOpcRepository {
   @override
   Future<void> consult(String id, String text) async {
     _requireSession();
+    _requireIntakeActive(id);
     final thread = await _api.json('POST', 'mobile/requests/$id/consultation');
     await _send(thread['id'] as String, text, id);
   }
@@ -776,6 +861,7 @@ class ApiOpcRepository implements RemoteOpcRepository {
   @override
   Future<void> sendMessage(String id, String text) async {
     _requireSession();
+    _requireIntakeActive(id);
     final threads = _threads[id] ?? [];
     final project = threads
         .where((t) => t['kind'] == 'customer_project')
@@ -784,6 +870,15 @@ class ApiOpcRepository implements RemoteOpcRepository {
       await _send(project.first['id'] as String, text, id);
     } else {
       await consult(id, text);
+    }
+  }
+
+  void _requireIntakeActive(String id) {
+    if (_requestJson[id]?['voided_at'] != null) {
+      throw const RepositoryException(
+        'request_voided',
+        'Request intake stopped',
+      );
     }
   }
 
@@ -821,10 +916,175 @@ class ApiOpcRepository implements RemoteOpcRepository {
   }
 
   @override
+  Future<WorkbenchTaskPage> workbenchTasks({
+    int limit = 20,
+    int offset = 0,
+    String q = '',
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    String? responsibleRole,
+    String? requestId,
+    String? engagementId,
+    String sortOrder = 'asc',
+  }) async {
+    final epoch = _epoch;
+    _requireSession();
+    final json = await _api.json(
+      'GET',
+      'mobile/workbench/tasks',
+      query: {
+        'limit': '$limit',
+        'offset': '$offset',
+        'sort_order': sortOrder,
+        if (q.trim().isNotEmpty) 'q': q.trim(),
+        if (dateFrom != null) 'date_from': requestDateValue(dateFrom),
+        if (dateTo != null) 'date_to': requestDateValue(dateTo),
+        if (responsibleRole != null) 'responsible_role': responsibleRole,
+        if (requestId != null) 'request_id': requestId,
+        if (engagementId != null) 'engagement_id': engagementId,
+      },
+    );
+    if (epoch != _epoch) {
+      throw const RepositoryException('session_changed', 'Session changed');
+    }
+    return WorkbenchTaskPage.fromJson(json);
+  }
+
+  @override
+  Future<WorkbenchTimelinePage> engagementTimeline(
+    String engagementId, {
+    int limit = 30,
+    int offset = 0,
+  }) async {
+    final epoch = _epoch;
+    _requireSession();
+    final json = await _api.json(
+      'GET',
+      'mobile/engagements/${Uri.encodeComponent(engagementId)}/timeline',
+      query: {'limit': '$limit', 'offset': '$offset'},
+    );
+    if (epoch != _epoch) {
+      throw const RepositoryException('session_changed', 'Session changed');
+    }
+    return WorkbenchTimelinePage.fromJson(json);
+  }
+
+  @override
+  Future<ProjectMilestoneBoard> projectMilestones(String engagementId) async {
+    final epoch = _epoch;
+    _requireSession();
+    final json = await _api.json(
+      'GET',
+      'mobile/engagements/$engagementId/milestones',
+    );
+    if (epoch != _epoch) {
+      throw const RepositoryException('session_changed', 'Session changed');
+    }
+    return ProjectMilestoneBoard.fromJson(json);
+  }
+
+  Future<void> _stageAction(
+    ProjectMilestoneBoard board,
+    ProjectMilestone stage,
+    String action,
+    Json body,
+    String intent,
+  ) async {
+    await _command(
+      'mobile/engagements/${board.engagementId}/milestones/${stage.key}/$action',
+      {'expected_version': stage.rowVersion, ...body},
+      intent: 'milestone:$action:${stage.id}:$intent',
+      itemId: board.requestId,
+    );
+  }
+
+  @override
+  Future<void> proposeMilestoneChange(
+    ProjectMilestoneBoard board,
+    String reason,
+    List<String> affected,
+  ) async {
+    await _command(
+      'mobile/engagements/${board.engagementId}/milestone-changes',
+      {
+        'expected_version': board.engagementVersion,
+        'reason': reason,
+        'affected_stage_keys': affected,
+      },
+      intent:
+          'stage-change:${board.engagementId}:$reason:${affected.join(",")}',
+      itemId: board.requestId,
+    );
+  }
+
+  @override
+  Future<void> decideMilestoneChange(
+    ProjectMilestoneBoard board,
+    MilestoneChange change,
+    String decision,
+    String feedback,
+  ) async {
+    await _command(
+      'mobile/engagements/${board.engagementId}/milestone-changes/${change.id}/decision',
+      {
+        'expected_version': board.engagementVersion,
+        'decision': decision,
+        'feedback': feedback,
+      },
+      intent: 'stage-change-decision:${change.id}:$decision:$feedback',
+      itemId: board.requestId,
+    );
+  }
+
+  @override
+  Future<void> startMilestone(
+    ProjectMilestoneBoard board,
+    ProjectMilestone stage,
+  ) => _stageAction(board, stage, 'start', {}, 'start');
+  @override
+  Future<void> submitMilestone(
+    ProjectMilestoneBoard board,
+    ProjectMilestone stage,
+    Json content,
+  ) => _stageAction(board, stage, 'submissions', {
+    'agreement_version': board.agreementVersion,
+    ...content,
+  }, jsonEncode(content));
+  @override
+  Future<void> decideMilestone(
+    ProjectMilestoneBoard board,
+    ProjectMilestone stage,
+    String submissionId,
+    String decision,
+    String feedback,
+  ) => _stageAction(board, stage, 'decision', {
+    'submission_id': submissionId,
+    'decision': decision,
+    'feedback': feedback,
+  }, '$submissionId:$decision:$feedback');
+  @override
+  Future<void> withdrawMilestone(
+    ProjectMilestoneBoard board,
+    ProjectMilestone stage,
+    String submissionId,
+    String reason,
+  ) => _stageAction(board, stage, 'withdraw', {
+    'submission_id': submissionId,
+    'reason': reason,
+  }, '$submissionId:$reason');
+
+  @override
   Future<void> submitDelivery(String id, Delivery delivery) async {
     final item = _cached(id);
     if (item.engagementId == null) {
       throw const RepositoryException('state_conflict', 'Cooperation required');
+    }
+    final stages = await projectMilestones(item.engagementId!);
+    if (!stages.canSubmitFinal) {
+      throw const RepositoryException(
+        'milestones_incomplete',
+        'Milestones require customer confirmation',
+      );
     }
     final payload = <String, dynamic>{
       'agreement_version': item.agreementVersion,
@@ -1032,8 +1292,37 @@ class ApiOpcRepository implements RemoteOpcRepository {
     );
   }
 
+  static RequestSchedule _customerSchedule(
+    Json scheduleRow, {
+    Json original = const {},
+    int sourceRequestVersion = 0,
+  }) {
+    final scheduleSource = scheduleRow.isEmpty ? original : scheduleRow;
+    return RequestSchedule(
+      completionDate:
+          parseRequestDate(scheduleSource['completion_date']) ??
+          (scheduleRow.isEmpty
+              ? parseRequestDate(original['timing_text'])
+              : null),
+      prototypeDate: parseRequestDate(scheduleSource['prototype_date']),
+      firstTestDate: parseRequestDate(scheduleSource['first_test_date']),
+      integrationDate: parseRequestDate(scheduleSource['integration_date']),
+      launchTestDate: parseRequestDate(scheduleSource['launch_test_date']),
+      version: _int(scheduleRow['schedule_version']),
+      sourceRequestVersion: _int(
+        scheduleRow['source_request_version'],
+        sourceRequestVersion,
+      ),
+    );
+  }
+
   WorkItem _request(Json row, UserSession user) {
     final original = _map(row['original']);
+    final schedule = _customerSchedule(
+      _map(row['customer_schedule']),
+      original: original,
+      sourceRequestVersion: _int(row['current_request_version']),
+    );
     final scope = _map(row['scope']);
     final scopeVersion = _int(row['current_scope_version']);
     final reviews = _maps(
@@ -1095,6 +1384,13 @@ class ApiOpcRepository implements RemoteOpcRepository {
       budget: _str(original['budget_text']),
       createdAt: _date(row['created_at']),
       intakeState: rejected ? 'rejected' : state,
+      voidedAt: row['voided_at'] == null ? null : _date(row['voided_at']),
+      voidReason: row['void_reason'] as String?,
+      customerEditMode: _str(row['customer_edit_mode'], 'none'),
+      customerSchedule: schedule,
+      originalDescription: description,
+      originalTiming: _str(original['timing_text']),
+      originalBudget: _str(original['budget_text']),
       attachmentNames: _maps(
         row['private_files'],
       ).map((f) => _str(f['original_name'])).toList(),
@@ -1205,6 +1501,13 @@ class ApiOpcRepository implements RemoteOpcRepository {
       createdAt: _date(row['created_at']),
       deliveries: deliveries,
       intakeState: _str(row['status']),
+      customerEditMode: original?.customerEditMode ?? 'none',
+      customerSchedule: _map(data['customer_schedule']).isNotEmpty
+          ? _customerSchedule(_map(data['customer_schedule']))
+          : original?.customerSchedule ?? const RequestSchedule(),
+      originalDescription: original?.originalDescription,
+      originalTiming: original?.originalTiming,
+      originalBudget: original?.originalBudget,
       latestNote: acceptances.isEmpty
           ? null
           : _str(acceptances.last['feedback']),

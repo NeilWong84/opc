@@ -80,6 +80,9 @@ ThemeData opcTheme(Brightness brightness) {
         ),
     dividerColor: c.border,
     inputDecorationTheme: InputDecorationTheme(
+      errorMaxLines: 8,
+      helperMaxLines: 8,
+      hintMaxLines: 4,
       filled: true,
       fillColor: c.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),

@@ -36,6 +36,68 @@ enum WorkStatus {
   completed,
 }
 
+/// Calendar dates stay date-only; no device timezone conversion is applied.
+String requestDateValue(DateTime date) =>
+    '${date.year.toString().padLeft(4, '0')}-'
+    '${date.month.toString().padLeft(2, '0')}-'
+    '${date.day.toString().padLeft(2, '0')}';
+
+DateTime? parseRequestDate(Object? value) {
+  if (value is! String || !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) {
+    return null;
+  }
+  final parsed = DateTime.tryParse(value);
+  return parsed != null && requestDateValue(parsed) == value ? parsed : null;
+}
+
+/// Customer planning dates are separate from the mutually confirmed agreement.
+class RequestSchedule {
+  const RequestSchedule({
+    this.completionDate,
+    this.prototypeDate,
+    this.firstTestDate,
+    this.integrationDate,
+    this.launchTestDate,
+    this.version = 0,
+    this.sourceRequestVersion = 0,
+  });
+
+  final DateTime? completionDate;
+  final DateTime? prototypeDate;
+  final DateTime? firstTestDate;
+  final DateTime? integrationDate;
+  final DateTime? launchTestDate;
+  final int version;
+  final int sourceRequestVersion;
+
+  bool get hasMilestones => [
+    prototypeDate,
+    firstTestDate,
+    integrationDate,
+    launchTestDate,
+  ].any((date) => date != null);
+
+  /// Filled milestones keep their semantic order through the completion date.
+  /// Ignore time and timezone offsets: these values represent calendar dates.
+  bool get isChronological {
+    if (hasMilestones && completionDate == null) return false;
+    DateTime? previous;
+    for (final value in [
+      prototypeDate,
+      firstTestDate,
+      integrationDate,
+      launchTestDate,
+      completionDate,
+    ]) {
+      if (value == null) continue;
+      final date = DateTime.utc(value.year, value.month, value.day);
+      if (previous != null && date.isBefore(previous)) return false;
+      previous = date;
+    }
+    return true;
+  }
+}
+
 class WorkItem {
   WorkItem({
     required this.id,
@@ -64,6 +126,13 @@ class WorkItem {
     this.quotedAmount,
     this.dueAt,
     this.intakeState = '',
+    this.voidedAt,
+    this.voidReason,
+    this.customerEditMode = 'none',
+    this.customerSchedule = const RequestSchedule(),
+    this.originalDescription,
+    this.originalTiming,
+    this.originalBudget,
     this.budget = '相談して決めたい',
     required this.createdAt,
     List<String> attachmentNames = const [],
@@ -105,6 +174,14 @@ class WorkItem {
   final int? quotedAmount;
   final DateTime? dueAt;
   final String intakeState;
+  final DateTime? voidedAt;
+  final String? voidReason;
+  bool get isVoided => voidedAt != null;
+  final String customerEditMode;
+  final RequestSchedule customerSchedule;
+  final String? originalDescription;
+  final String? originalTiming;
+  final String? originalBudget;
   final String budget;
   final DateTime createdAt;
   final List<String> attachmentNames;
@@ -116,6 +193,32 @@ class WorkItem {
 
   bool get isPublished =>
       complianceApproved && technicalApproved && publishedVersion == version;
+
+  bool canEditRequestBy(UserSession? user) =>
+      user != null &&
+      user.active &&
+      user.role == UserRole.customer &&
+      user.id == ownerId &&
+      !isVoided &&
+      ['full', 'schedule_files'].contains(customerEditMode);
+
+  /// Form prefill uses customer input, never the merged technical scope/quote.
+  RequestDraft get requestDraft => RequestDraft(
+    description: originalDescription ?? description,
+    timing: customerSchedule.completionDate == null
+        ? originalTiming ?? duration
+        : requestDateValue(customerSchedule.completionDate!),
+    budget: originalBudget ?? budget,
+    platformCode: platformCode,
+    developmentTypeCode: developmentTypeCode,
+    completionDate: customerSchedule.completionDate,
+    prototypeDate: customerSchedule.prototypeDate,
+    firstTestDate: customerSchedule.firstTestDate,
+    integrationDate: customerSchedule.integrationDate,
+    launchTestDate: customerSchedule.launchTestDate,
+    attachmentNames: attachmentNames,
+    files: files,
+  );
 
   /// Mobile entry visibility; the server independently validates every submit.
   bool canSubmitDeliveryBy(UserSession? user) =>
@@ -143,6 +246,9 @@ class WorkItem {
     List<Delivery>? deliveries,
     List<ChatMessage>? messages,
     List<TaskReference>? references,
+    List<RemoteFile>? files,
+    RequestSchedule? customerSchedule,
+    String? customerEditMode,
   }) => WorkItem(
     id: id,
     title: title,
@@ -172,13 +278,20 @@ class WorkItem {
     quotedAmount: quotedAmount,
     dueAt: dueAt,
     intakeState: intakeState,
+    voidedAt: voidedAt,
+    voidReason: voidReason,
+    customerEditMode: customerEditMode ?? this.customerEditMode,
+    customerSchedule: customerSchedule ?? this.customerSchedule,
+    originalDescription: originalDescription,
+    originalTiming: originalTiming,
+    originalBudget: originalBudget,
     budget: budget,
     createdAt: createdAt,
     attachmentNames: attachmentNames ?? this.attachmentNames,
     deliveries: deliveries ?? this.deliveries,
     messages: messages ?? this.messages,
     references: references ?? this.references,
-    files: files,
+    files: files ?? this.files,
     scope: scope,
   );
 }
@@ -251,6 +364,11 @@ class RequestDraft {
     this.developmentTypeCode,
     this.timing = '相談して決めたい',
     this.budget = '相談して決めたい',
+    this.completionDate,
+    this.prototypeDate,
+    this.firstTestDate,
+    this.integrationDate,
+    this.launchTestDate,
     List<String> attachmentNames = const [],
     List<RemoteFile> files = const [],
   }) : attachmentNames = List.unmodifiable(attachmentNames),
@@ -261,6 +379,19 @@ class RequestDraft {
   final String? developmentTypeCode;
   final String timing;
   final String budget;
+  final DateTime? completionDate;
+  final DateTime? prototypeDate;
+  final DateTime? firstTestDate;
+  final DateTime? integrationDate;
+  final DateTime? launchTestDate;
+
+  RequestSchedule get schedule => RequestSchedule(
+    completionDate: completionDate ?? parseRequestDate(timing),
+    prototypeDate: prototypeDate,
+    firstTestDate: firstTestDate,
+    integrationDate: integrationDate,
+    launchTestDate: launchTestDate,
+  );
 
   /// Display labels. Live requests require the corresponding server file IDs.
   final List<String> attachmentNames;

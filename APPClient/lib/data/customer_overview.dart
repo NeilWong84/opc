@@ -3,6 +3,7 @@ import 'models.dart';
 enum CustomerRequestFilter {
   all,
   reviewing,
+  waitingClaim,
   active,
   acceptance,
   completed,
@@ -31,12 +32,14 @@ class CustomerOverview {
 
   final List<WorkItem> items;
 
-  static bool isClosed(WorkItem item) => const {
-    'withdrawn',
-    'rejected',
-    'cancelled',
-    'closed',
-  }.contains(item.intakeState);
+  static bool isClosed(WorkItem item) =>
+      item.isVoided ||
+      const {
+        'withdrawn',
+        'rejected',
+        'cancelled',
+        'closed',
+      }.contains(item.intakeState);
 
   static bool matches(WorkItem item, CustomerRequestFilter filter) {
     if (filter == CustomerRequestFilter.all) return true;
@@ -50,6 +53,10 @@ class CustomerOverview {
             item.intakeState != 'draft' &&
             (item.status == WorkStatus.reviewing ||
                 item.status == WorkStatus.needsInfo),
+      CustomerRequestFilter.waitingClaim =>
+        item.engagementId == null &&
+            item.intakeState != 'draft' &&
+            item.status == WorkStatus.published,
       CustomerRequestFilter.active =>
         item.engagementId != null &&
             (item.pendingConfirmation ||

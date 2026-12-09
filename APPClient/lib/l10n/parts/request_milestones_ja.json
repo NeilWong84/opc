@@ -1,0 +1,27 @@
+{
+  "requestPrototypeDate": "プロトタイプ納品",
+  "requestFirstTestDate": "初回テスト版納品",
+  "requestIntegrationDate": "統合版納品",
+  "requestLaunchTestDate": "リリース前テスト",
+  "requestMilestoneOptional": "任意・タップして日付を選択",
+  "requestMilestoneDatePrompt": "{label}の日付を選択してください",
+  "requestMilestoneAfterCompletion": "希望完了日以前の日付を選択してください",
+  "requestMilestoneOrder": "日付の順序：プロトタイプ ≤ 初回テスト ≤ 統合版 ≤ リリース前テスト ≤ 希望完了日",
+  "requestClearDate": "日付をクリア",
+  "requestTimeline": "予定タイムライン",
+  "requestTimelineNotice": "依頼者の予定日です。実際の納品状況はプロジェクトの状態で確認できます。",
+  "requestDateUnset": "未設定",
+  "requestEdit": "依頼を編集",
+  "requestEditScheduleFiles": "日程・添付資料を編集",
+  "requestSaveChanges": "変更を保存",
+  "requestEditReviewNotice": "変更後は運営が再審査します。以前の公開と受注確認は無効になります。",
+  "requestEditLimitedNotice": "進行中は希望完了日・マイルストーン・非公開添付資料を変更できます。本文・予算・分類は維持されます。",
+  "requestMilestoneHint": "各日付は任意です。入力した日付はプロトタイプ ≤ 初回テスト ≤ 統合版 ≤ リリース前テスト ≤ 希望完了日の順に設定してください。",
+  "@requestMilestoneDatePrompt": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  }
+}

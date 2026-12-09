@@ -40,7 +40,7 @@
   "apiMessageSent": "メッセージを送信しました",
   "apiReply": "追加情報を送る",
   "apiConsult": "運営に問い合わせ",
-  "apiConsultNotice": "問い合わせでは案件の受注や協業は確定しません。合意済みの関係を運営が記録します。",
+  "apiConsultNotice": "問い合わせでは受注や協業は確定しません。お客様が協業提案を確認した後、提案した担当者が受注を確定します。",
   "apiDelivery": "納品成果",
   "apiOpenDelivery": "納品物を提出",
   "providerOverview": "担当プロジェクトの概要",
@@ -120,6 +120,16 @@
   "apiScopeAcceptance": "検収基準",
   "apiScopeRevision": "修正条件",
   "apiWithdrawn": "取り下げ済み",
+  "apiIntakeStopped": "受付停止",
+  "apiIntakeStopReason": "受付停止の理由：{reason}",
+  "@apiIntakeStopReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "apiIntakeRestored": "受付再開",
   "apiRejected": "審査で却下",
   "apiCancelled": "キャンセル済み",
   "apiTextTruncated": "原文の一部のみ表示しています。全文は原本をダウンロードして確認してください。",
@@ -481,6 +491,100 @@
   "mediaMute": "ミュート",
   "mediaUnmute": "ミュートを解除",
   "mediaSpeed": "再生速度",
+  "flowDashboardTitle": "業務データと進行状況",
+  "flowResponsibilityTitle": "対応担当別の内訳",
+  "flowPipelineTitle": "ステータス別の件数",
+  "flowPipelineTapHint": "各項目をタップすると一覧を表示します",
+  "flowFilterAll": "すべて",
+  "flowWaitingClaim": "承接待ち",
+  "flowObjectRequest": "依頼段階",
+  "flowObjectProject": "進行案件",
+  "flowObjectProposal": "相談・提案中",
+  "flowStepIntake": "依頼受付",
+  "flowStepReviewPublish": "二重審査・公開",
+  "flowStepClaim": "承接・立項",
+  "flowStepMilestones": "4段階履行",
+  "flowStepFinalDelivery": "最終検査・納品",
+  "flowStepAcceptance": "最終検収",
+  "flowLifecycleTitle": "現在の業務プロセス",
+  "flowDualReviewTitle": "二重審査と公開状況",
+  "flowDualReviewTech": "技術要件整理",
+  "flowDualReviewCompliance": "適合性審査",
+  "flowDualReviewPublish": "案件一覧への公開",
+  "flowDualReviewApproved": "承認済み",
+  "flowDualReviewPending": "審査中",
+  "flowDualReviewPublished": "公開済み・承接待ち",
+  "flowDualReviewReadyToPublish": "二重審査通過・公開待ち",
+  "flowDualReviewNotPublished": "未公開",
+  "flowDualReviewNote": "同一の有効版で両審査を通過し、管理側が明示的に公開すると案件一覧に表示されます。",
+  "flowEditModeFull": "立項前のため、内容・日程・非公開資料を全体修正できます。再提出すると旧公開は無効になり再審査となります。",
+  "flowEditModeSchedule": "立項済みのため、希望完了日・4段階計画日・非公開資料のみ更新できます。合意済み範囲や契約期限は変更されません。",
+  "flowScheduleOnTime": "予定内提出（計画 {plan}）",
+  "@flowScheduleOnTime": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "flowScheduleLate": "計画日超過で提出（計画 {plan}）",
+  "@flowScheduleLate": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "flowScheduleConfirmNote": "顧客確認日時は個別に記録され、確認待ち時間は担当者の遅延として扱われません。",
+  "flowStageConfirmedSummary": "4段階中 {confirmed} 段階が有効確認済み",
+  "@flowStageConfirmedSummary": {
+    "placeholders": {
+      "confirmed": {
+        "type": "int"
+      }
+    }
+  },
+  "flowProviderWorkbenchTitle": "担当者ワークベンチ",
+  "flowProviderAuthBadge": "内部認可アカウント（正式認定とは別管理）",
+  "flowProviderHallCount": "公開中の承接可能案件：{count} 件",
+  "@flowProviderHallCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "flowProviderWaitingCustomer": "顧客待ち",
+  "flowProviderWaitingAdmin": "運営待ち",
+  "flowProviderHallFilterRef": "参考資料ありのみ",
+  "flowProviderRefCount": "公開参考資料 {count} 件",
+  "@flowProviderRefCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "flowProviderNoActiveProjects": "現在進行中の案件はありません",
+  "flowTotalCount": "計 {count} 件",
+  "@flowTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "flowCountUnit": "{count} 件",
+  "@flowCountUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apiNavProjects": "案件",
+  "apiNavMessages": "やり取り",
+  "apiNavProfile": "個人設定",
   "homeIntro": "ご依頼・進捗・パートナーからの連絡をまとめて確認",
   "homeGreeting": "{name} さん、こんにちは",
   "@homeGreeting": {
@@ -835,6 +939,68 @@
       }
     }
   },
+  "phaseTitle": "4段階の成果と確認",
+  "phaseEntry": "4段階の進捗を表示",
+  "phasePrototype": "プロトタイプ納品",
+  "phaseFirstTest": "初回テスト納品",
+  "phaseIntegration": "結合版納品",
+  "phaseLaunchTest": "リリース前テスト",
+  "phaseNotStarted": "未着手",
+  "phaseInProgress": "進行中",
+  "phasePending": "依頼者の確認待ち",
+  "phaseRevision": "修正中",
+  "phaseCompleted": "完了",
+  "phaseConfirmedCount": "段階の有効な確認済み",
+  "phaseLegacy": "既存プロジェクトは従来の納品手順を継続します。段階の開始・成果・確認履歴は補完していません。",
+  "phaseFlowHint": "準備は並行して進められます。前段階を依頼者が確認した後、次段階を正式提出できます。4段階の完了後も最終納品と全体検収が必要です。",
+  "phaseStart": "段階を開始",
+  "phaseSubmit": "段階の成果を提出",
+  "phaseConfirm": "この版の成果を確認",
+  "phaseReturn": "修正を依頼",
+  "phaseWithdraw": "確認待ちの版を取り下げ",
+  "phaseReason": "具体的な理由・修正内容",
+  "phaseDecisionWarning": "固定版と資料をご確認ください。この確認は当該段階の完了を意味し、最終的な全体検収ではありません。",
+  "phaseVersion": "成果の版",
+  "phaseArtifactVersion": "固定成果の識別子",
+  "phaseSummary": "今回の成果・指摘への対応",
+  "phaseInstructions": "閲覧・確認手順",
+  "phaseRepository": "ソースリポジトリのHTTPS URL（任意）",
+  "phaseCommit": "完全な固定コミットID",
+  "phaseHistory": "成果の版履歴",
+  "phaseTimeline": "実際の操作履歴",
+  "phasePlan": "提出予定日",
+  "phaseStartedAt": "実際の開始",
+  "phaseSubmittedAt": "正式提出",
+  "phaseConfirmedAt": "依頼者の確認",
+  "phaseOnTime": "予定内に提出済み。依頼者の確認日時は別途記録します",
+  "phaseUnavailable": "段階の資料を現在利用できません。対応後に再確認してください",
+  "phaseStale": "現在の合意・担当・資料が変更されています。再提出と確認が必要です",
+  "phaseFinalReady": "4段階の有効な確認が揃い、最終納品を準備できます",
+  "phaseFinalBlocked": "4段階の有効な確認が未完了のため、最終納品を提出できません",
+  "phasePreviousRequired": "前段階の依頼者確認を完了してください",
+  "phaseFilesReady": "正式提出するファイルはアップロードと安全確認の完了が必要です",
+  "phaseEventStarted": "段階を開始",
+  "phaseEventSubmitted": "成果を正式提出",
+  "phaseEventConfirmed": "依頼者が成果を確認",
+  "phaseEventReturned": "依頼者が修正を依頼",
+  "phaseEventWithdrawn": "現在の提出を取り下げ",
+  "phaseEventReopened": "変更確認により再開",
+  "phaseProvider": "担当者",
+  "phaseCustomer": "依頼者",
+  "phaseServerUnavailable": "現在のサービスでは段階記録を読み取れません。後で更新してください",
+  "phaseNoHistory": "正式な成果提出・依頼者判断はまだありません",
+  "phaseProposeChange": "工程の再開を提案",
+  "phaseAffectedStages": "影響を受ける工程",
+  "phaseChooseAffected": "開始済みの工程を選択してください。完了済みの工程を1つ以上含めてください",
+  "phaseChangeReason": "変更理由",
+  "phaseChangePending": "工程変更はお客様の確認待ちです。最終納品はまだ提出できません",
+  "phaseApproveChange": "影響範囲を確認して再開",
+  "phaseRejectChange": "今回の変更を却下",
+  "phaseChangeApproved": "お客様が再開を承認済み",
+  "phaseChangeRejected": "お客様が却下済み",
+  "phaseChangeSuperseded": "新しい提案に置き換え済み",
+  "phaseChangeWarning": "選択した工程のみを再開します。影響のない工程の確認は維持し、過去の成果と判断は履歴に残ります。",
+  "phaseReadOnly": "現在のプロジェクト状態では工程の成果と履歴のみ閲覧できます",
   "refTitle": "参考資料",
   "refPublishedVersion": "{taskId} · 公開要件 v{version}.0",
   "@refPublishedVersion": {
@@ -923,5 +1089,184 @@
   "refPreviewFailed": "プレビュー失敗",
   "refUnsupported": "プレビュー非対応",
   "refDownloadFailureCase": "ダウンロード失敗と再試行",
-  "refDownloadCancelCase": "ダウンロード進捗と中止"
+  "refDownloadCancelCase": "ダウンロード進捗と中止",
+  "requestPrototypeDate": "プロトタイプ納品",
+  "requestFirstTestDate": "初回テスト版納品",
+  "requestIntegrationDate": "統合版納品",
+  "requestLaunchTestDate": "リリース前テスト",
+  "requestMilestoneOptional": "任意・タップして日付を選択",
+  "requestMilestoneDatePrompt": "{label}の日付を選択してください",
+  "requestMilestoneAfterCompletion": "希望完了日以前の日付を選択してください",
+  "requestMilestoneOrder": "日付の順序：プロトタイプ ≤ 初回テスト ≤ 統合版 ≤ リリース前テスト ≤ 希望完了日",
+  "requestClearDate": "日付をクリア",
+  "requestTimeline": "予定タイムライン",
+  "requestTimelineNotice": "依頼者の予定日です。実際の納品状況はプロジェクトの状態で確認できます。",
+  "requestDateUnset": "未設定",
+  "requestEdit": "依頼を編集",
+  "requestEditScheduleFiles": "日程・添付資料を編集",
+  "requestSaveChanges": "変更を保存",
+  "requestEditReviewNotice": "変更後は運営が再審査します。以前の公開と受注確認は無効になります。",
+  "requestEditLimitedNotice": "進行中は希望完了日・マイルストーン・非公開添付資料を変更できます。本文・予算・分類は維持されます。",
+  "requestMilestoneHint": "各日付は任意です。入力した日付はプロトタイプ ≤ 初回テスト ≤ 統合版 ≤ リリース前テスト ≤ 希望完了日の順に設定してください。",
+  "@requestMilestoneDatePrompt": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "wbHomeTitle": "お客様ワークスペース",
+  "wbMyTasks": "対応が必要な項目",
+  "wbWaiting": "相手の対応待ち",
+  "wbWaitingProvider": "担当者の対応待ち",
+  "wbWaitingAdmin": "運営の対応待ち",
+  "wbNoTasks": "現在、対応が必要な項目はありません。",
+  "wbNoWaiting": "現在、対応待ちの項目はありません。",
+  "wbLoadMore": "さらに表示",
+  "wbPrevious": "前のページ",
+  "wbProgressUnknown": "段階の進捗はまだ提供されていません",
+  "wbConfirmedCount": "{count}/4 段階を有効に確認済み",
+  "@wbConfirmedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wbUpdated": "更新日時：{time}",
+  "@wbUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wbWaitingSince": "対応待ち開始：{time}",
+  "@wbWaitingSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wbResponsible": "次の対応者：{name}",
+  "@wbResponsible": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wbVersion": "バージョン {version}",
+  "@wbVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "wbTimeUnknown": "日時はまだ提供されていません",
+  "wbRoleAdmin": "運営審査担当者",
+  "wbRoleCustomer": "お客様",
+  "wbRoleProvider": "担当者",
+  "wbRoleUnknown": "対応者を確認中",
+  "wbKindUnknown": "現在の状況をご確認ください",
+  "wbStageUnknown": "段階を確認中",
+  "wbStageConfirmed": "有効に確認済み",
+  "wbStageUnconfirmed": "未確認",
+  "wbTargetUnknown": "詳細を確認",
+  "wbRequestReview": "依頼の審査待ち",
+  "wbClarification": "依頼の追加情報を回答",
+  "wbPublish": "依頼の公開待ち",
+  "wbProposalConfirm": "協業提案を確認",
+  "wbClaim": "確認して受注",
+  "wbAgreementConfirm": "協業条件を確認",
+  "wbStageConfirm": "段階の成果を確認",
+  "wbStageRevise": "段階の成果を修正",
+  "wbStagePrepare": "段階の成果を準備",
+  "wbChangeDecide": "段階の変更を確認",
+  "wbChangeRefresh": "段階の変更提案を更新",
+  "wbFinalPrepare": "最終納品を準備",
+  "wbDeliveryReview": "最終納品の内部確認待ち",
+  "wbDeliveryPublish": "最終納品の公開待ち",
+  "wbWaitingDelivery": "最終納品待ち",
+  "wbAcceptance": "最終検収を確認",
+  "wbFinalRevise": "最終納品を修正",
+  "wbTargetReview": "審査状況を確認",
+  "wbTargetPublication": "公開状況を確認",
+  "wbTargetProposal": "協業提案を確認",
+  "wbTargetAgreement": "協業条件を確認",
+  "wbTargetMilestone": "段階の成果を確認",
+  "wbTargetChange": "段階の変更を確認",
+  "wbTargetDelivery": "最終納品を確認",
+  "wbTargetProject": "プロジェクトの進捗を確認",
+  "projectOverview": "プロジェクト概要",
+  "projectNextStep": "次のステップ",
+  "projectWaitingDelivery": "最終納品をお待ちください",
+  "projectWaitingDeliveryBody": "最終納品が公開されると、成果を確認して最終検収できます。",
+  "projectRecords": "プロジェクト履歴",
+  "projectLoadMore": "さらに読み込む",
+  "projectScopeTerms": "範囲と条件",
+  "projectCurrentVersion": "現在有効な版",
+  "projectHistoryVersion": "過去の版",
+  "projectFocusChanged": "このタスクは更新されました。現在のプロジェクト状況をご確認ください。",
+  "projectBackOverview": "プロジェクト概要へ戻る",
+  "projectCustomer": "顧客",
+  "projectProvider": "担当者",
+  "projectNoNextStep": "現在対応が必要な項目はありません。",
+  "projectFocusVersionChanged": "指定の版は履歴です。操作前に現在有効な版をご確認ください。",
+  "timelineEmpty": "表示できるプロジェクト履歴はまだありません。",
+  "timelineUnavailable": "プロジェクト履歴を読み込めません。もう一度お試しください。",
+  "timelineRetry": "再試行",
+  "timelineUnknownEvent": "プロジェクト履歴が更新されました",
+  "timelineUnknownDecision": "決定が記録されました。現在の状態をご確認ください",
+  "timelinePage": "{total} 件中 {first}–{last} 件",
+  "@timelinePage": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineRequestSubmitted": "お客様が依頼を提出",
+  "timelineRequestRevised": "お客様が依頼を修正",
+  "timelineReviewCompliance": "依頼のコンプライアンス審査",
+  "timelineReviewTechnical": "依頼の技術整理",
+  "timelineRequestPublished": "依頼を公開",
+  "timelineRequestUnpublished": "依頼の公開を取り下げ",
+  "timelineClaimProposed": "担当者が協業条件を提案",
+  "timelineAgreementConfirmed": "協業条件を確認",
+  "timelineEngagementClaimed": "担当者が受注を確定",
+  "timelineEngagementRecorded": "合意済みの協業を記録",
+  "timelineEngagementReassigned": "プロジェクト担当者を変更",
+  "timelineAgreementRevised": "協業条件を改訂",
+  "timelineStageStarted": "段階を開始",
+  "timelineStageSubmitted": "段階の成果を提出",
+  "timelineStageWithdrawn": "段階の成果を取り下げ",
+  "timelineStageConfirmed": "お客様が段階の成果を確認",
+  "timelineStageRevisionRequested": "お客様が段階の成果の修正を依頼",
+  "timelineStageReopened": "段階を再開",
+  "timelineStageChangeProposed": "担当者が段階の変更一覧を提案",
+  "timelineStageChangeDecided": "お客様が段階の変更結果を決定",
+  "timelineScheduleRevised": "お客様が計画日を変更",
+  "timelineDecisionChangeApproved": "段階の変更に同意",
+  "timelineDecisionChangeRejected": "段階の変更を拒否",
+  "timelineDeliverySubmitted": "最終納品を提出",
+  "timelineDeliveryReviewed": "最終納品の内部確認",
+  "timelineDeliveryPublished": "最終納品をお客様に公開",
+  "timelineDeliveryWithdrawn": "最終納品の公開を取り下げ",
+  "timelineAcceptanceDecided": "お客様が最終検収の結果を決定",
+  "timelineEngagementCancelled": "プロジェクトを中止",
+  "timelineDecisionApproved": "承認",
+  "timelineDecisionNeedsInfo": "追加情報が必要",
+  "timelineDecisionRejected": "不承認",
+  "timelineDecisionChangesRequested": "修正が必要",
+  "timelineDecisionAccepted": "検収済み",
+  "timelineDecisionRevisionRequested": "修正を依頼"
 }

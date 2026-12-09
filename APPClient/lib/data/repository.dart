@@ -1,7 +1,9 @@
 import 'dart:typed_data';
 import 'models.dart';
 import 'negotiation_models.dart';
+import 'workbench_models.dart';
 export 'negotiation_models.dart';
+export 'workbench_models.dart';
 
 /// UI data boundary. A production adapter must enforce these rules server-side.
 /// The bundled Mock implementation has no backend, real auth or file transport.
@@ -34,6 +36,7 @@ abstract class OpcRepository {
 /// Live HTTP capabilities. Synchronous methods expose only a fully loaded
 /// snapshot; callers refresh on entry/resume and before permission-sensitive use.
 abstract class RemoteOpcRepository implements OpcRepository {
+  Future<void> updateRequest(String id, RequestDraft request);
   Future<RequestClassifications> requestClassifications();
   Future<void> refresh();
   Future<WorkItem> refreshItem(String id);
@@ -57,6 +60,29 @@ abstract class RemoteOpcRepository implements OpcRepository {
   Future<RemoteFile> fileMetadata(String id);
   Future<Uint8List> downloadFile(String id);
   Future<RemotePreview> previewFile(String id);
+}
+
+/// Independent read capability so existing repository fakes need not expose a
+/// synthetic work queue. Every call reads the current authenticated audience;
+/// neither task navigation targets nor timeline records grant command rights.
+abstract interface class WorkbenchRepository {
+  Future<WorkbenchTaskPage> workbenchTasks({
+    int limit = 20,
+    int offset = 0,
+    String q = '',
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    String? responsibleRole,
+    String? requestId,
+    String? engagementId,
+    String sortOrder = 'asc',
+  });
+
+  Future<WorkbenchTimelinePage> engagementTimeline(
+    String engagementId, {
+    int limit = 30,
+    int offset = 0,
+  });
 }
 
 class RemotePreview {

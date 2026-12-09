@@ -1,0 +1,27 @@
+{
+  "requestPrototypeDate": "原型交付",
+  "requestFirstTestDate": "首测交付",
+  "requestIntegrationDate": "集成交付",
+  "requestLaunchTestDate": "上线测试",
+  "requestMilestoneOptional": "可选，点击选择日期",
+  "requestMilestoneDatePrompt": "请选择{label}日期",
+  "requestMilestoneAfterCompletion": "里程碑不能晚于期望完成日期",
+  "requestMilestoneOrder": "日期须满足：原型 ≤ 首测 ≤ 集成 ≤ 上线测试 ≤ 期望完成",
+  "requestClearDate": "清除日期",
+  "requestTimeline": "计划时间轴",
+  "requestTimelineNotice": "以下为客户计划日期，实际交付进度以项目状态为准。",
+  "requestDateUnset": "未设置",
+  "requestEdit": "修改需求",
+  "requestEditScheduleFiles": "修改时间与附件",
+  "requestSaveChanges": "保存修改",
+  "requestEditReviewNotice": "修改后将重新提交后台审核，原大厅发布和承接确认失效。",
+  "requestEditLimitedNotice": "项目进行中可调整期望完成日期、里程碑和客户附件。需求正文、预算和分类保持原值。",
+  "requestMilestoneHint": "里程碑可选填；已填日期须满足：原型 ≤ 首测 ≤ 集成 ≤ 上线测试 ≤ 期望完成。",
+  "@requestMilestoneDatePrompt": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  }
+}

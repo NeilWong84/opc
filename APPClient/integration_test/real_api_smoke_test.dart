@@ -109,6 +109,38 @@ Future<void> publishDelivery(String engagementId, String deliveryId) async {
   );
 }
 
+/// 仅对本测试新建的合成项目，双方分别通过真实API执行阶段流程。
+Future<void> completeSyntheticStages(
+  ApiOpcRepository provider,
+  ApiOpcRepository customer,
+  String engagementId,
+) async {
+  var board = await provider.projectMilestones(engagementId);
+  expect(board.legacy, isFalse);
+  for (final stage in board.stages) {
+    await provider.startMilestone(board, stage);
+    board = await provider.projectMilestones(engagementId);
+    final current = board.stages.firstWhere((s) => s.key == stage.key);
+    await provider.submitMilestone(board, current, {
+      'artifact_version': 'android-synthetic-$runId-${stage.key}',
+      'summary': '仅本测试新建合成项目的固定阶段成果；不代表真实客户项目完成。',
+      'instructions': '核对阶段状态、版本与真实API存取；不是生产功能验收。',
+      'file_ids': <String>[],
+    });
+    final customerBoard = await customer.projectMilestones(engagementId);
+    final pending = customerBoard.stages.firstWhere((s) => s.key == stage.key);
+    await customer.decideMilestone(
+      customerBoard,
+      pending,
+      pending.current!.id,
+      'confirmed',
+      '合成客户身份的显式测试确认。',
+    );
+    board = await provider.projectMilestones(engagementId);
+  }
+  expect(board.canSubmitFinal, isTrue);
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
@@ -414,6 +446,7 @@ void main() {
         isTrue,
       );
 
+      await completeSyntheticStages(provider, customer, engagementId);
       // Submit actual fixed source bytes, then require internal publication before customer visibility.
       final sourceBytes = Uint8List.fromList(
         utf8.encode('print("synthetic source $runId")\n'),

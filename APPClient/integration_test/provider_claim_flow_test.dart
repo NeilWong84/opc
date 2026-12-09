@@ -230,6 +230,11 @@ void main() {
         findsOneWidget,
       );
       await binding.takeScreenshot('claim-05b-active-summary');
+      await harness.completeSyntheticStages(
+        provider,
+        customer,
+        assigned.engagementId!,
+      );
       await tap('provider-stat-active');
       await ready(providerApp);
       await tap('api-item-delivery-${item.id}');

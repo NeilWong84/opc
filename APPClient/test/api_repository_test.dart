@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:opc_app/data/api_repository.dart';
+import 'package:opc_app/data/customer_overview.dart';
 import 'package:opc_app/data/models.dart';
 
 const now = '2026-10-16T10:00:00+09:00';
@@ -146,6 +147,18 @@ class Server {
       });
     }
     if (path == 'mobile/engagements/engagement-1') return json(engagement!);
+    if (path == 'mobile/engagements/engagement-1/milestones') {
+      return json({
+        'engagement_id': 'engagement-1',
+        'request_id': 'request-1',
+        'policy': 'legacy',
+        'engagement_version': 12,
+        'engagement_state': 'executing',
+        'agreement_version': 3,
+        'can_submit_final': true,
+        'stages': [],
+      });
+    }
     if (path == 'mobile/threads' || path == 'mobile/hall') {
       return json({'items': []});
     }
@@ -172,6 +185,61 @@ Matcher errorCode(String code) =>
     isA<RepositoryException>().having((e) => e.code, 'code', code);
 
 void main() {
+  test(
+    'voided intake stays in customer history and restores pending clarification on refresh',
+    () async {
+      final server = Server();
+      server.row.addAll({
+        'voided_at': now,
+        'void_reason': '同一依頼の重複登録',
+        'intake_status': 'needs_info',
+        'customer_edit_mode': 'none',
+        'clarifications': [
+          {'id': 'question-1', 'question': '仕様を教えてください', 'answer': null},
+        ],
+      });
+      final repo = server.repo();
+      addTearDown(repo.close);
+      await repo.login('customer@example.test', 'example-password');
+      final item = repo.myRequests().single;
+      expect(item.isVoided, isTrue);
+      expect(item.voidReason, '同一依頼の重複登録');
+      expect(item.canEditRequestBy(repo.session), isFalse);
+      final overview = CustomerOverview(repo.myRequests(), 'customer-1');
+      expect(overview.filtered(CustomerRequestFilter.all), [item]);
+      expect(overview.reviews, isEmpty);
+      expect(overview.todos, isEmpty);
+      server.requests.clear();
+      await expectLater(
+        repo.answerQuestion(item.id, '回答'),
+        throwsA(errorCode('request_voided')),
+      );
+      await expectLater(
+        repo.updateRequest(item.id, item.requestDraft),
+        throwsA(errorCode('request_voided')),
+      );
+      await expectLater(
+        repo.sendMessage(item.id, '確認'),
+        throwsA(errorCode('request_voided')),
+      );
+      expect(server.requests, isEmpty);
+
+      server.row.addAll({
+        'voided_at': null,
+        'void_reason': null,
+        'customer_edit_mode': 'full',
+      });
+      final restored = await repo.refreshItem(item.id);
+      expect(restored.isVoided, isFalse);
+      expect(restored.voidReason, isNull);
+      expect(restored.canEditRequestBy(repo.session), isTrue);
+      expect(
+        CustomerOverview(repo.myRequests(), 'customer-1').todos.single.kind,
+        CustomerTodoKind.clarification,
+      );
+    },
+  );
+
   test(
     'message adapter preserves trusted sender identity for customer feedback',
     () async {

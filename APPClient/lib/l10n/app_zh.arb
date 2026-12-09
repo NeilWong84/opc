@@ -40,7 +40,7 @@
   "apiMessageSent": "消息已发送",
   "apiReply": "补充需求",
   "apiConsult": "向运营咨询",
-  "apiConsultNotice": "咨询不会领取任务或建立合作。具体承接关系由后台记录已确认结果。",
+  "apiConsultNotice": "咨询不会领取任务或建立合作。客户确认合作提案后，由该承接者确认承接。",
   "apiDelivery": "交付成果",
   "apiOpenDelivery": "提交交付物",
   "providerOverview": "我的承接总览",
@@ -120,6 +120,16 @@
   "apiScopeAcceptance": "验收标准",
   "apiScopeRevision": "修改约定",
   "apiWithdrawn": "已撤回",
+  "apiIntakeStopped": "已停止受理",
+  "apiIntakeStopReason": "停止受理原因：{reason}",
+  "@apiIntakeStopReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "apiIntakeRestored": "已恢复受理",
   "apiRejected": "未通过审核",
   "apiCancelled": "已取消",
   "apiTextTruncated": "此处仅显示文件部分原文，请下载查看完整内容。",
@@ -481,6 +491,100 @@
   "mediaMute": "静音",
   "mediaUnmute": "恢复声音",
   "mediaSpeed": "播放速度",
+  "flowDashboardTitle": "业务数据与流转分布",
+  "flowResponsibilityTitle": "责任方待办分布",
+  "flowPipelineTitle": "阶段数量分布",
+  "flowPipelineTapHint": "点击对应阶段查看列表",
+  "flowFilterAll": "全部",
+  "flowWaitingClaim": "待承接",
+  "flowObjectRequest": "需求阶段",
+  "flowObjectProject": "合作项目",
+  "flowObjectProposal": "沟通提案中",
+  "flowStepIntake": "需求受理",
+  "flowStepReviewPublish": "双审与发布",
+  "flowStepClaim": "承接立项",
+  "flowStepMilestones": "四阶段履约",
+  "flowStepFinalDelivery": "终审交付",
+  "flowStepAcceptance": "整体验收",
+  "flowLifecycleTitle": "当前流程进度",
+  "flowDualReviewTitle": "双审与发布状态",
+  "flowDualReviewTech": "需求技术整理",
+  "flowDualReviewCompliance": "需求合规审核",
+  "flowDualReviewPublish": "大厅发布状态",
+  "flowDualReviewApproved": "已通过",
+  "flowDualReviewPending": "审核中",
+  "flowDualReviewPublished": "已发布 · 待承接",
+  "flowDualReviewReadyToPublish": "双审通过 · 待发布",
+  "flowDualReviewNotPublished": "尚未发布",
+  "flowDualReviewNote": "同一有效版本两项审核均通过并经后台显式发布后，才会进入任务大厅。",
+  "flowEditModeFull": "当前未立项：可完整修订需求内容、日期与私有附件；提交后旧发布失效并重新双审。",
+  "flowEditModeSchedule": "当前已立项：仅可调整期望完成、四阶段计划日期与私有附件，不改动已确认范围与协议交期。",
+  "flowScheduleOnTime": "按期提交（计划 {plan}）",
+  "@flowScheduleOnTime": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "flowScheduleLate": "晚于计划提交（计划 {plan}）",
+  "@flowScheduleLate": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "flowScheduleConfirmNote": "客户确认时间独立记录，不将等待确认时长计为承接者交付延迟。",
+  "flowStageConfirmedSummary": "已完成 {confirmed} / 4 个阶段确认",
+  "@flowStageConfirmedSummary": {
+    "placeholders": {
+      "confirmed": {
+        "type": "int"
+      }
+    }
+  },
+  "flowProviderWorkbenchTitle": "承接者工作台",
+  "flowProviderAuthBadge": "内部授权承接账号（非正式认证）",
+  "flowProviderHallCount": "当前可承接大厅任务：{count} 项",
+  "@flowProviderHallCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "flowProviderWaitingCustomer": "等待客户",
+  "flowProviderWaitingAdmin": "等待后台",
+  "flowProviderHallFilterRef": "仅看含参考资料",
+  "flowProviderRefCount": "{count} 份公开参考资料",
+  "@flowProviderRefCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "flowProviderNoActiveProjects": "暂无推进中的合作项目",
+  "flowTotalCount": "共 {count} 项",
+  "@flowTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "flowCountUnit": "{count} 项",
+  "@flowCountUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apiNavProjects": "项目",
+  "apiNavMessages": "沟通记录",
+  "apiNavProfile": "个人设置",
   "homeIntro": "你的需求、项目进展与合作动态",
   "homeGreeting": "{name}，你好",
   "@homeGreeting": {
@@ -653,6 +757,68 @@
       }
     }
   },
+  "phaseTitle": "四阶段成果与确认",
+  "phaseEntry": "查看四阶段进度",
+  "phasePrototype": "原型交付",
+  "phaseFirstTest": "首测交付",
+  "phaseIntegration": "集成交付",
+  "phaseLaunchTest": "上线测试",
+  "phaseNotStarted": "未开始",
+  "phaseInProgress": "进行中",
+  "phasePending": "待客户确认",
+  "phaseRevision": "修改中",
+  "phaseCompleted": "已完成",
+  "phaseConfirmedCount": "阶段已有效确认",
+  "phaseLegacy": "历史项目沿用原交付流程，未补造阶段开始、成果或客户确认。",
+  "phaseFlowHint": "可并行准备；前序阶段经客户确认后，才可正式提交下一阶段。四阶段完成后仍须最终交付和整体验收。",
+  "phaseStart": "开始阶段",
+  "phaseSubmit": "提交阶段成果",
+  "phaseConfirm": "确认本版本成果",
+  "phaseReturn": "退回修改",
+  "phaseWithdraw": "撤回待确认版本",
+  "phaseReason": "具体原因或修改意见",
+  "phaseDecisionWarning": "请核对当前固定版本及资料。阶段确认仅完成本阶段，不代表最终整体验收。",
+  "phaseVersion": "成果版本",
+  "phaseArtifactVersion": "固定成果标识",
+  "phaseSummary": "本次成果及反馈处理说明",
+  "phaseInstructions": "查看与核对说明",
+  "phaseRepository": "源码仓库 HTTPS 地址（可选）",
+  "phaseCommit": "完整固定提交号",
+  "phaseHistory": "成果版本历史",
+  "phaseTimeline": "实际事件记录",
+  "phasePlan": "计划提交日期",
+  "phaseStartedAt": "实际开始",
+  "phaseSubmittedAt": "正式提交",
+  "phaseConfirmedAt": "客户确认",
+  "phaseOnTime": "已按计划提交，客户确认时间单独记录",
+  "phaseUnavailable": "阶段资料当前不可用，请联系处理后重新核对",
+  "phaseStale": "当前条款、负责人或资料已变化，需要重新提交并确认",
+  "phaseFinalReady": "四阶段已有效确认，可以准备最终交付",
+  "phaseFinalBlocked": "四阶段尚未全部有效确认，暂不可提交最终交付",
+  "phasePreviousRequired": "请先完成前序阶段的客户确认",
+  "phaseFilesReady": "正式提交的文件必须完成上传和安全检查",
+  "phaseEventStarted": "开始阶段",
+  "phaseEventSubmitted": "正式提交成果",
+  "phaseEventConfirmed": "客户确认成果",
+  "phaseEventReturned": "客户退回修改",
+  "phaseEventWithdrawn": "撤回当前提交",
+  "phaseEventReopened": "已确认变更并重开",
+  "phaseProvider": "承接者",
+  "phaseCustomer": "客户",
+  "phaseServerUnavailable": "当前服务尚不可读取阶段记录，请稍后刷新",
+  "phaseNoHistory": "尚无正式成果提交或客户决定",
+  "phaseProposeChange": "提出阶段重开清单",
+  "phaseAffectedStages": "受影响阶段",
+  "phaseChooseAffected": "请选择已开始的受影响阶段，至少包含一个已完成阶段",
+  "phaseChangeReason": "变更原因",
+  "phaseChangePending": "阶段变更待客户确认，暂不能提交最终交付",
+  "phaseApproveChange": "确认影响清单并重开",
+  "phaseRejectChange": "拒绝此次变更",
+  "phaseChangeApproved": "客户已确认重开",
+  "phaseChangeRejected": "客户已拒绝",
+  "phaseChangeSuperseded": "已被新提案替代",
+  "phaseChangeWarning": "仅重开清单中的阶段，未受影响阶段保留原确认。原成果与客户决定保留在历史中。",
+  "phaseReadOnly": "当前项目状态仅可查看阶段成果和历史记录",
   "projectTitle": "项目",
   "projectProviderSubtitle": "负责项目的工作空间",
   "projectCustomerSubtitle": "查看您的需求进度",
@@ -923,5 +1089,184 @@
   "refPreviewFailed": "预览失败",
   "refUnsupported": "暂不支持预览",
   "refDownloadFailureCase": "下载失败与重试",
-  "refDownloadCancelCase": "下载进度与取消"
+  "refDownloadCancelCase": "下载进度与取消",
+  "requestPrototypeDate": "原型交付",
+  "requestFirstTestDate": "首测交付",
+  "requestIntegrationDate": "集成交付",
+  "requestLaunchTestDate": "上线测试",
+  "requestMilestoneOptional": "可选，点击选择日期",
+  "requestMilestoneDatePrompt": "请选择{label}日期",
+  "requestMilestoneAfterCompletion": "里程碑不能晚于期望完成日期",
+  "requestMilestoneOrder": "日期须满足：原型 ≤ 首测 ≤ 集成 ≤ 上线测试 ≤ 期望完成",
+  "requestClearDate": "清除日期",
+  "requestTimeline": "计划时间轴",
+  "requestTimelineNotice": "以下为客户计划日期，实际交付进度以项目状态为准。",
+  "requestDateUnset": "未设置",
+  "requestEdit": "修改需求",
+  "requestEditScheduleFiles": "修改时间与附件",
+  "requestSaveChanges": "保存修改",
+  "requestEditReviewNotice": "修改后将重新提交后台审核，原大厅发布和承接确认失效。",
+  "requestEditLimitedNotice": "项目进行中可调整期望完成日期、里程碑和客户附件。需求正文、预算和分类保持原值。",
+  "requestMilestoneHint": "里程碑可选填；已填日期须满足：原型 ≤ 首测 ≤ 集成 ≤ 上线测试 ≤ 期望完成。",
+  "@requestMilestoneDatePrompt": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "wbHomeTitle": "客户工作台",
+  "wbMyTasks": "我的待办",
+  "wbWaiting": "等待其他人",
+  "wbWaitingProvider": "等待承接者",
+  "wbWaitingAdmin": "等待后台",
+  "wbNoTasks": "当前没有需要您处理的事项。",
+  "wbNoWaiting": "当前没有等待事项。",
+  "wbLoadMore": "更多",
+  "wbPrevious": "上一页",
+  "wbProgressUnknown": "阶段进度尚未提供",
+  "wbConfirmedCount": "{count}/4 阶段已有效确认",
+  "@wbConfirmedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wbUpdated": "更新于 {time}",
+  "@wbUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wbWaitingSince": "等待起点：{time}",
+  "@wbWaitingSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wbResponsible": "下一步负责人：{name}",
+  "@wbResponsible": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wbVersion": "版本 {version}",
+  "@wbVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "wbTimeUnknown": "时间尚未提供",
+  "wbRoleAdmin": "后台审核人员",
+  "wbRoleCustomer": "客户",
+  "wbRoleProvider": "承接者",
+  "wbRoleUnknown": "处理方待确认",
+  "wbKindUnknown": "请查看当前进展",
+  "wbStageUnknown": "阶段待确认",
+  "wbStageConfirmed": "已有效确认",
+  "wbStageUnconfirmed": "未确认",
+  "wbTargetUnknown": "查看详情",
+  "wbRequestReview": "需求待审核",
+  "wbClarification": "补充需求信息",
+  "wbPublish": "需求待发布",
+  "wbProposalConfirm": "确认合作提案",
+  "wbClaim": "确认并承接",
+  "wbAgreementConfirm": "确认合作条款",
+  "wbStageConfirm": "确认阶段成果",
+  "wbStageRevise": "修改阶段成果",
+  "wbStagePrepare": "准备阶段成果",
+  "wbChangeDecide": "确认阶段变更",
+  "wbChangeRefresh": "更新阶段变更提案",
+  "wbFinalPrepare": "准备最终交付",
+  "wbDeliveryReview": "最终交付待内部检查",
+  "wbDeliveryPublish": "最终交付待发布",
+  "wbWaitingDelivery": "等待最终交付",
+  "wbAcceptance": "确认最终验收",
+  "wbFinalRevise": "修改最终交付",
+  "wbTargetReview": "查看审核进展",
+  "wbTargetPublication": "查看发布进展",
+  "wbTargetProposal": "查看合作提案",
+  "wbTargetAgreement": "查看合作条款",
+  "wbTargetMilestone": "查看阶段成果",
+  "wbTargetChange": "查看阶段变更",
+  "wbTargetDelivery": "查看最终交付",
+  "wbTargetProject": "查看项目进度",
+  "projectOverview": "项目概览",
+  "projectNextStep": "下一步",
+  "projectWaitingDelivery": "等待最终交付",
+  "projectWaitingDeliveryBody": "最终交付开放后，可查看成果并进行整体验收。",
+  "projectRecords": "项目记录",
+  "projectLoadMore": "加载更多",
+  "projectScopeTerms": "范围与条款",
+  "projectCurrentVersion": "当前有效版本",
+  "projectHistoryVersion": "历史版本",
+  "projectFocusChanged": "该待办已更新，请核对当前项目状态。",
+  "projectBackOverview": "返回项目概览",
+  "projectCustomer": "客户",
+  "projectProvider": "承接者",
+  "projectNoNextStep": "当前没有待处理事项。",
+  "projectFocusVersionChanged": "指定版本已成为历史记录，操作请以当前有效版本为准。",
+  "timelineEmpty": "尚无可查看的项目记录。",
+  "timelineUnavailable": "项目记录暂时无法加载，请重试。",
+  "timelineRetry": "重试",
+  "timelineUnknownEvent": "项目记录已更新",
+  "timelineUnknownDecision": "决定已记录，请查看当前状态",
+  "timelinePage": "第 {first}–{last} 条，共 {total} 条",
+  "@timelinePage": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineRequestSubmitted": "客户提交需求",
+  "timelineRequestRevised": "客户修订需求",
+  "timelineReviewCompliance": "需求合规审核",
+  "timelineReviewTechnical": "需求技术整理",
+  "timelineRequestPublished": "需求已发布",
+  "timelineRequestUnpublished": "需求已撤回发布",
+  "timelineClaimProposed": "承接者提出合作条款",
+  "timelineAgreementConfirmed": "确认合作条款",
+  "timelineEngagementClaimed": "承接者确认承接",
+  "timelineEngagementRecorded": "记录已确认的合作",
+  "timelineEngagementReassigned": "项目负责人已变更",
+  "timelineAgreementRevised": "合作条款已修订",
+  "timelineStageStarted": "开始阶段",
+  "timelineStageSubmitted": "提交阶段成果",
+  "timelineStageWithdrawn": "撤回阶段成果",
+  "timelineStageConfirmed": "客户确认阶段成果",
+  "timelineStageRevisionRequested": "客户要求修改阶段成果",
+  "timelineStageReopened": "阶段已重新开启",
+  "timelineStageChangeProposed": "承接者提出阶段变更清单",
+  "timelineStageChangeDecided": "客户决定阶段变更结果",
+  "timelineScheduleRevised": "客户修改计划日期",
+  "timelineDecisionChangeApproved": "同意阶段变更",
+  "timelineDecisionChangeRejected": "拒绝阶段变更",
+  "timelineDeliverySubmitted": "提交最终交付",
+  "timelineDeliveryReviewed": "最终交付内部检查",
+  "timelineDeliveryPublished": "最终交付已向客户公开",
+  "timelineDeliveryWithdrawn": "最终交付已撤回公开",
+  "timelineAcceptanceDecided": "客户决定最终验收结果",
+  "timelineEngagementCancelled": "项目已取消",
+  "timelineDecisionApproved": "通过",
+  "timelineDecisionNeedsInfo": "需要补充信息",
+  "timelineDecisionRejected": "未通过",
+  "timelineDecisionChangesRequested": "要求修改",
+  "timelineDecisionAccepted": "验收通过",
+  "timelineDecisionRevisionRequested": "申请修改"
 }

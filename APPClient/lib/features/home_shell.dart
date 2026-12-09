@@ -399,21 +399,7 @@ class _ProfilePage extends StatelessWidget {
           const Gap(24),
           SectionLabel(l10n(context).customerAppearance),
           const Gap(12),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final theme in [
-                (ThemeMode.system, l10n(context).customerThemeSystem),
-                (ThemeMode.light, l10n(context).customerThemeLight),
-                (ThemeMode.dark, l10n(context).customerThemeDark),
-              ])
-                ChoiceChip(
-                  label: Text(theme.$2),
-                  selected: app.themeMode == theme.$1,
-                  onSelected: (_) => app.setTheme(theme.$1),
-                ),
-            ],
-          ),
+          ThemeModeSelector(value: app.themeMode, onChanged: app.setTheme),
           const Gap(8),
           InfoNote(l10n(context).customerBusinessRegion),
           const Gap(24),

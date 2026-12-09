@@ -50,6 +50,225 @@ class Gap extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(height: size, width: size);
 }
 
+/// Keep appearance labels intact at the device's chosen text scale.
+class ThemeModeSelector extends StatelessWidget {
+  const ThemeModeSelector({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final ThemeMode value;
+  final ValueChanged<ThemeMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = l10n(context);
+    final colors = AppColors.of(context);
+    final style = Theme.of(context).textTheme.labelLarge!;
+    final options = [
+      (
+        ThemeMode.system,
+        'system',
+        s.customerThemeSystem,
+        Icons.brightness_auto,
+      ),
+      (
+        ThemeMode.light,
+        'light',
+        s.customerThemeLight,
+        Icons.light_mode_outlined,
+      ),
+      (ThemeMode.dark, 'dark', s.customerThemeDark, Icons.dark_mode_outlined),
+    ];
+    const iconSize = 18.0;
+    const iconGap = 8.0;
+    const horizontalPadding = 8.0;
+    const borderWidth = 1.0;
+    final widths = [
+      for (final option in options)
+        (() {
+          final painter = TextPainter(
+            text: TextSpan(text: option.$3, style: style),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            locale: Localizations.localeOf(context),
+            maxLines: 1,
+          )..layout();
+          final width = painter.width.ceilToDouble();
+          painter.dispose();
+          return width + iconSize + iconGap + horizontalPadding * 2 + 2;
+        })(),
+    ];
+
+    Widget optionButton(int index) {
+      final option = options[index];
+      final selected = value == option.$1;
+      return MergeSemantics(
+        child: Semantics(
+          key: ValueKey('theme-mode-${option.$2}'),
+          checked: selected,
+          selected: selected,
+          inMutuallyExclusiveGroup: true,
+          child: TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: selected ? colors.primary : colors.text,
+              backgroundColor: selected ? colors.soft : Colors.transparent,
+              textStyle: style,
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(
+                horizontal: horizontalPadding,
+                vertical: 10,
+              ),
+              shape: const RoundedRectangleBorder(),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.standard,
+            ),
+            onPressed: () {
+              if (!selected) onChanged(option.$1);
+            },
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ExcludeSemantics(
+                  child: Icon(
+                    selected ? Icons.check : option.$4,
+                    size: iconSize,
+                  ),
+                ),
+                const SizedBox(width: iconGap),
+                Text(option.$3, style: style, maxLines: 1, softWrap: false),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      key: const ValueKey('theme-mode-selector'),
+      builder: (context, constraints) {
+        final requiredWidth = widths.reduce((a, b) => a + b) + borderWidth * 4;
+        final available = constraints.hasBoundedWidth
+            ? constraints.maxWidth
+            : requiredWidth;
+        final horizontal = available >= requiredWidth;
+        final extra = horizontal ? (available - requiredWidth) / 3 : 0.0;
+        return Semantics(
+          container: true,
+          label: s.customerAppearance,
+          child: Container(
+            width: available,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              border: Border.all(color: colors.border, width: borderWidth),
+              borderRadius: BorderRadius.circular(horizontal ? 24 : 16),
+            ),
+            child: horizontal
+                ? IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (
+                          var index = 0;
+                          index < options.length;
+                          index++
+                        ) ...[
+                          if (index > 0)
+                            SizedBox(
+                              width: borderWidth,
+                              child: ColoredBox(color: colors.border),
+                            ),
+                          SizedBox(
+                            width: widths[index] + extra,
+                            child: optionButton(index),
+                          ),
+                        ],
+                      ],
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var index = 0; index < options.length; index++) ...[
+                        if (index > 0)
+                          Divider(height: borderWidth, color: colors.border),
+                        optionButton(index),
+                      ],
+                    ],
+                  ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Inputs keep a complete visible label rather than a clipped floating label.
+class OpcLabeledField extends StatelessWidget {
+  const OpcLabeledField({super.key, required this.label, required this.child});
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ExcludeSemantics(
+        child: Text(label, style: Theme.of(context).textTheme.titleSmall),
+      ),
+      const Gap(8),
+      Semantics(label: label, child: child),
+    ],
+  );
+}
+
+/// Related actions use complete full-width buttons when a row would be cramped.
+class AdaptiveActions extends StatelessWidget {
+  const AdaptiveActions({
+    super.key,
+    required this.children,
+    this.minimumWidth = 140,
+    this.spacing = 12,
+  });
+  final List<Widget> children;
+  final double minimumWidth;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final scaledWidth =
+          minimumWidth * MediaQuery.textScalerOf(context).scale(14) / 14;
+      final horizontal =
+          constraints.maxWidth >=
+          scaledWidth * children.length + spacing * (children.length - 1);
+      if (horizontal) {
+        return Row(
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) SizedBox(width: spacing),
+              Expanded(child: children[i]),
+            ],
+          ],
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) SizedBox(height: spacing),
+            children[i],
+          ],
+        ],
+      );
+    },
+  );
+}
+
 class OpcPage extends StatelessWidget {
   const OpcPage({
     super.key,
@@ -76,64 +295,176 @@ class OpcPage extends StatelessWidget {
     final inlineBottom =
         bottom != null &&
         navigation == null &&
-        MediaQuery.viewInsetsOf(context).bottom > 0;
-    final scrollView = SingleChildScrollView(
-      physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      child: inlineBottom
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [child, const Gap(24), bottom!],
-            )
-          : child,
+        (MediaQuery.viewInsetsOf(context).bottom > 0 ||
+            MediaQuery.sizeOf(context).height < 500 ||
+            MediaQuery.textScalerOf(context).scale(14) > 21);
+    Widget header(bool stacked) => Padding(
+      padding: EdgeInsets.fromLTRB(back ? 8 : 20, 10, 12, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (back)
+                IconButton(
+                  tooltip: l10n(context).coreBack,
+                  icon: const Icon(Icons.chevron_left),
+                  onPressed: () => Navigator.maybePop(context),
+                ),
+              if (stacked)
+                const Spacer()
+              else
+                Expanded(
+                  child: Text(
+                    title,
+                    key: const ValueKey('opc-page-title'),
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                ),
+              ...?actions,
+            ],
+          ),
+          if (stacked) ...[
+            const Gap(8),
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: back ? 12 : 0, end: 8),
+              child: Text(
+                title,
+                key: const ValueKey('opc-page-title'),
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+          ],
+          if (subtitle != null)
+            Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: stacked ? (back ? 12 : 0) : (back ? 48 : 0),
+                end: stacked ? 8 : 0,
+              ),
+              child: Text(
+                subtitle!,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+        ],
+      ),
     );
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        child,
+        if (inlineBottom) ...[const Gap(24), bottom!],
+      ],
+    );
+    Widget scrollView(bool includeHeader, bool stackedHeader) =>
+        SingleChildScrollView(
+          physics: onRefresh == null
+              ? null
+              : const AlwaysScrollableScrollPhysics(),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.only(bottom: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (includeHeader) header(stackedHeader),
+              Padding(
+                key: const ValueKey('opc-page-content'),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: content,
+              ),
+            ],
+          ),
+        );
+    Widget refreshable(Widget scroll) => onRefresh == null
+        ? scroll
+        : RefreshIndicator(onRefresh: onRefresh!, child: scroll);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: c.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: SafeArea(
           bottom: false,
-          child: Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(back ? 8 : 20, 10, 12, 18),
-                child: Row(
-                  children: [
-                    if (back)
-                      IconButton(
-                        tooltip: l10n(context).coreBack,
-                        icon: const Icon(Icons.chevron_left),
-                        onPressed: () => Navigator.maybePop(context),
-                      ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          if (subtitle != null)
-                            Text(
-                              subtitle!,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                        ],
-                      ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final textWidth =
+                  (constraints.maxWidth -
+                          (back ? 56 : 20) -
+                          12 -
+                          (actions?.length ?? 0) * 48)
+                      .clamp(1.0, double.infinity);
+              (double, int) dimensions(
+                String text,
+                TextStyle? style,
+                double width,
+              ) {
+                final painter = TextPainter(
+                  text: TextSpan(
+                    text: text,
+                    style: MediaQuery.boldTextOf(context)
+                        ? style?.copyWith(fontWeight: FontWeight.bold)
+                        : style,
+                  ),
+                  textDirection: Directionality.of(context),
+                  textScaler: MediaQuery.textScalerOf(context),
+                  locale: Localizations.localeOf(context),
+                )..layout(maxWidth: width);
+                final result = (
+                  painter.height,
+                  painter.computeLineMetrics().length,
+                );
+                painter.dispose();
+                return result;
+              }
+
+              final theme = Theme.of(context).textTheme;
+              final inlineTitle = dimensions(
+                title,
+                theme.headlineSmall,
+                textWidth,
+              );
+              final fullTitleWidth = (constraints.maxWidth - 40).clamp(
+                1.0,
+                double.infinity,
+              );
+              final fullTitle = dimensions(
+                title,
+                theme.headlineSmall,
+                fullTitleWidth,
+              );
+              final hasControls = back || actions?.isNotEmpty == true;
+              final stackedHeader =
+                  hasControls && fullTitle.$2 < inlineTitle.$2;
+              final titleHeight = stackedHeader ? fullTitle.$1 : inlineTitle.$1;
+              final headerHeight =
+                  28 +
+                  (stackedHeader ? 56 : 0) +
+                  (titleHeight < 48 && hasControls && !stackedHeader
+                      ? 48
+                      : titleHeight) +
+                  (subtitle == null
+                      ? 0
+                      : dimensions(
+                          subtitle!,
+                          theme.bodySmall,
+                          stackedHeader
+                              ? fullTitleWidth
+                              : (constraints.maxWidth - (back ? 56 : 20) - 12)
+                                    .clamp(1.0, double.infinity),
+                        ).$1);
+              final includeHeader =
+                  constraints.maxHeight < 420 ||
+                  headerHeight > constraints.maxHeight * .4;
+              return Column(
+                children: [
+                  if (!includeHeader) header(stackedHeader),
+                  Expanded(
+                    key: const ValueKey('opc-page-scroll'),
+                    child: refreshable(
+                      scrollView(includeHeader, stackedHeader),
                     ),
-                    ...?actions,
-                  ],
-                ),
-              ),
-              Expanded(
-                child: onRefresh == null
-                    ? scrollView
-                    : RefreshIndicator(
-                        onRefresh: onRefresh!,
-                        child: scrollView,
-                      ),
-              ),
-            ],
+                  ),
+                ],
+              );
+            },
           ),
         ),
         bottomNavigationBar:
@@ -320,11 +651,13 @@ class SectionLabel extends StatelessWidget {
   final String text;
   final String? trailing;
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 16,
+    runSpacing: 6,
     children: [
-      Expanded(
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-      ),
+      Text(text, style: Theme.of(context).textTheme.titleMedium),
       if (trailing != null)
         Text(trailing!, style: Theme.of(context).textTheme.bodySmall),
     ],

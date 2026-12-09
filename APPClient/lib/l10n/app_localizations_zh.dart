@@ -129,7 +129,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get apiConsult => '向运营咨询';
 
   @override
-  String get apiConsultNotice => '咨询不会领取任务或建立合作。具体承接关系由后台记录已确认结果。';
+  String get apiConsultNotice => '咨询不会领取任务或建立合作。客户确认合作提案后，由该承接者确认承接。';
 
   @override
   String get apiDelivery => '交付成果';
@@ -370,6 +370,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get apiWithdrawn => '已撤回';
+
+  @override
+  String get apiIntakeStopped => '已停止受理';
+
+  @override
+  String apiIntakeStopReason(String reason) {
+    return '停止受理原因：$reason';
+  }
+
+  @override
+  String get apiIntakeRestored => '已恢复受理';
 
   @override
   String get apiRejected => '未通过审核';
@@ -1224,6 +1235,156 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaSpeed => '播放速度';
 
   @override
+  String get flowDashboardTitle => '业务数据与流转分布';
+
+  @override
+  String get flowResponsibilityTitle => '责任方待办分布';
+
+  @override
+  String get flowPipelineTitle => '阶段数量分布';
+
+  @override
+  String get flowPipelineTapHint => '点击对应阶段查看列表';
+
+  @override
+  String get flowFilterAll => '全部';
+
+  @override
+  String get flowWaitingClaim => '待承接';
+
+  @override
+  String get flowObjectRequest => '需求阶段';
+
+  @override
+  String get flowObjectProject => '合作项目';
+
+  @override
+  String get flowObjectProposal => '沟通提案中';
+
+  @override
+  String get flowStepIntake => '需求受理';
+
+  @override
+  String get flowStepReviewPublish => '双审与发布';
+
+  @override
+  String get flowStepClaim => '承接立项';
+
+  @override
+  String get flowStepMilestones => '四阶段履约';
+
+  @override
+  String get flowStepFinalDelivery => '终审交付';
+
+  @override
+  String get flowStepAcceptance => '整体验收';
+
+  @override
+  String get flowLifecycleTitle => '当前流程进度';
+
+  @override
+  String get flowDualReviewTitle => '双审与发布状态';
+
+  @override
+  String get flowDualReviewTech => '需求技术整理';
+
+  @override
+  String get flowDualReviewCompliance => '需求合规审核';
+
+  @override
+  String get flowDualReviewPublish => '大厅发布状态';
+
+  @override
+  String get flowDualReviewApproved => '已通过';
+
+  @override
+  String get flowDualReviewPending => '审核中';
+
+  @override
+  String get flowDualReviewPublished => '已发布 · 待承接';
+
+  @override
+  String get flowDualReviewReadyToPublish => '双审通过 · 待发布';
+
+  @override
+  String get flowDualReviewNotPublished => '尚未发布';
+
+  @override
+  String get flowDualReviewNote => '同一有效版本两项审核均通过并经后台显式发布后，才会进入任务大厅。';
+
+  @override
+  String get flowEditModeFull => '当前未立项：可完整修订需求内容、日期与私有附件；提交后旧发布失效并重新双审。';
+
+  @override
+  String get flowEditModeSchedule =>
+      '当前已立项：仅可调整期望完成、四阶段计划日期与私有附件，不改动已确认范围与协议交期。';
+
+  @override
+  String flowScheduleOnTime(String plan) {
+    return '按期提交（计划 $plan）';
+  }
+
+  @override
+  String flowScheduleLate(String plan) {
+    return '晚于计划提交（计划 $plan）';
+  }
+
+  @override
+  String get flowScheduleConfirmNote => '客户确认时间独立记录，不将等待确认时长计为承接者交付延迟。';
+
+  @override
+  String flowStageConfirmedSummary(int confirmed) {
+    return '已完成 $confirmed / 4 个阶段确认';
+  }
+
+  @override
+  String get flowProviderWorkbenchTitle => '承接者工作台';
+
+  @override
+  String get flowProviderAuthBadge => '内部授权承接账号（非正式认证）';
+
+  @override
+  String flowProviderHallCount(int count) {
+    return '当前可承接大厅任务：$count 项';
+  }
+
+  @override
+  String get flowProviderWaitingCustomer => '等待客户';
+
+  @override
+  String get flowProviderWaitingAdmin => '等待后台';
+
+  @override
+  String get flowProviderHallFilterRef => '仅看含参考资料';
+
+  @override
+  String flowProviderRefCount(int count) {
+    return '$count 份公开参考资料';
+  }
+
+  @override
+  String get flowProviderNoActiveProjects => '暂无推进中的合作项目';
+
+  @override
+  String flowTotalCount(int count) {
+    return '共 $count 项';
+  }
+
+  @override
+  String flowCountUnit(int count) {
+    return '$count 项';
+  }
+
+  @override
+  String get apiNavProjects => '项目';
+
+  @override
+  String get apiNavMessages => '沟通记录';
+
+  @override
+  String get apiNavProfile => '个人设置';
+
+  @override
   String get homeIntro => '你的需求、项目进展与合作动态';
 
   @override
@@ -1939,6 +2100,192 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get phaseTitle => '四阶段成果与确认';
+
+  @override
+  String get phaseEntry => '查看四阶段进度';
+
+  @override
+  String get phasePrototype => '原型交付';
+
+  @override
+  String get phaseFirstTest => '首测交付';
+
+  @override
+  String get phaseIntegration => '集成交付';
+
+  @override
+  String get phaseLaunchTest => '上线测试';
+
+  @override
+  String get phaseNotStarted => '未开始';
+
+  @override
+  String get phaseInProgress => '进行中';
+
+  @override
+  String get phasePending => '待客户确认';
+
+  @override
+  String get phaseRevision => '修改中';
+
+  @override
+  String get phaseCompleted => '已完成';
+
+  @override
+  String get phaseConfirmedCount => '阶段已有效确认';
+
+  @override
+  String get phaseLegacy => '历史项目沿用原交付流程，未补造阶段开始、成果或客户确认。';
+
+  @override
+  String get phaseFlowHint => '可并行准备；前序阶段经客户确认后，才可正式提交下一阶段。四阶段完成后仍须最终交付和整体验收。';
+
+  @override
+  String get phaseStart => '开始阶段';
+
+  @override
+  String get phaseSubmit => '提交阶段成果';
+
+  @override
+  String get phaseConfirm => '确认本版本成果';
+
+  @override
+  String get phaseReturn => '退回修改';
+
+  @override
+  String get phaseWithdraw => '撤回待确认版本';
+
+  @override
+  String get phaseReason => '具体原因或修改意见';
+
+  @override
+  String get phaseDecisionWarning => '请核对当前固定版本及资料。阶段确认仅完成本阶段，不代表最终整体验收。';
+
+  @override
+  String get phaseVersion => '成果版本';
+
+  @override
+  String get phaseArtifactVersion => '固定成果标识';
+
+  @override
+  String get phaseSummary => '本次成果及反馈处理说明';
+
+  @override
+  String get phaseInstructions => '查看与核对说明';
+
+  @override
+  String get phaseRepository => '源码仓库 HTTPS 地址（可选）';
+
+  @override
+  String get phaseCommit => '完整固定提交号';
+
+  @override
+  String get phaseHistory => '成果版本历史';
+
+  @override
+  String get phaseTimeline => '实际事件记录';
+
+  @override
+  String get phasePlan => '计划提交日期';
+
+  @override
+  String get phaseStartedAt => '实际开始';
+
+  @override
+  String get phaseSubmittedAt => '正式提交';
+
+  @override
+  String get phaseConfirmedAt => '客户确认';
+
+  @override
+  String get phaseOnTime => '已按计划提交，客户确认时间单独记录';
+
+  @override
+  String get phaseUnavailable => '阶段资料当前不可用，请联系处理后重新核对';
+
+  @override
+  String get phaseStale => '当前条款、负责人或资料已变化，需要重新提交并确认';
+
+  @override
+  String get phaseFinalReady => '四阶段已有效确认，可以准备最终交付';
+
+  @override
+  String get phaseFinalBlocked => '四阶段尚未全部有效确认，暂不可提交最终交付';
+
+  @override
+  String get phasePreviousRequired => '请先完成前序阶段的客户确认';
+
+  @override
+  String get phaseFilesReady => '正式提交的文件必须完成上传和安全检查';
+
+  @override
+  String get phaseEventStarted => '开始阶段';
+
+  @override
+  String get phaseEventSubmitted => '正式提交成果';
+
+  @override
+  String get phaseEventConfirmed => '客户确认成果';
+
+  @override
+  String get phaseEventReturned => '客户退回修改';
+
+  @override
+  String get phaseEventWithdrawn => '撤回当前提交';
+
+  @override
+  String get phaseEventReopened => '已确认变更并重开';
+
+  @override
+  String get phaseProvider => '承接者';
+
+  @override
+  String get phaseCustomer => '客户';
+
+  @override
+  String get phaseServerUnavailable => '当前服务尚不可读取阶段记录，请稍后刷新';
+
+  @override
+  String get phaseNoHistory => '尚无正式成果提交或客户决定';
+
+  @override
+  String get phaseProposeChange => '提出阶段重开清单';
+
+  @override
+  String get phaseAffectedStages => '受影响阶段';
+
+  @override
+  String get phaseChooseAffected => '请选择已开始的受影响阶段，至少包含一个已完成阶段';
+
+  @override
+  String get phaseChangeReason => '变更原因';
+
+  @override
+  String get phaseChangePending => '阶段变更待客户确认，暂不能提交最终交付';
+
+  @override
+  String get phaseApproveChange => '确认影响清单并重开';
+
+  @override
+  String get phaseRejectChange => '拒绝此次变更';
+
+  @override
+  String get phaseChangeApproved => '客户已确认重开';
+
+  @override
+  String get phaseChangeRejected => '客户已拒绝';
+
+  @override
+  String get phaseChangeSuperseded => '已被新提案替代';
+
+  @override
+  String get phaseChangeWarning => '仅重开清单中的阶段，未受影响阶段保留原确认。原成果与客户决定保留在历史中。';
+
+  @override
+  String get phaseReadOnly => '当前项目状态仅可查看阶段成果和历史记录';
+
+  @override
   String get refTitle => '参考资料';
 
   @override
@@ -2062,4 +2409,392 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get refDownloadCancelCase => '下载进度与取消';
+
+  @override
+  String get requestPrototypeDate => '原型交付';
+
+  @override
+  String get requestFirstTestDate => '首测交付';
+
+  @override
+  String get requestIntegrationDate => '集成交付';
+
+  @override
+  String get requestLaunchTestDate => '上线测试';
+
+  @override
+  String get requestMilestoneOptional => '可选，点击选择日期';
+
+  @override
+  String requestMilestoneDatePrompt(String label) {
+    return '请选择$label日期';
+  }
+
+  @override
+  String get requestMilestoneAfterCompletion => '里程碑不能晚于期望完成日期';
+
+  @override
+  String get requestMilestoneOrder => '日期须满足：原型 ≤ 首测 ≤ 集成 ≤ 上线测试 ≤ 期望完成';
+
+  @override
+  String get requestClearDate => '清除日期';
+
+  @override
+  String get requestTimeline => '计划时间轴';
+
+  @override
+  String get requestTimelineNotice => '以下为客户计划日期，实际交付进度以项目状态为准。';
+
+  @override
+  String get requestDateUnset => '未设置';
+
+  @override
+  String get requestEdit => '修改需求';
+
+  @override
+  String get requestEditScheduleFiles => '修改时间与附件';
+
+  @override
+  String get requestSaveChanges => '保存修改';
+
+  @override
+  String get requestEditReviewNotice => '修改后将重新提交后台审核，原大厅发布和承接确认失效。';
+
+  @override
+  String get requestEditLimitedNotice =>
+      '项目进行中可调整期望完成日期、里程碑和客户附件。需求正文、预算和分类保持原值。';
+
+  @override
+  String get requestMilestoneHint =>
+      '里程碑可选填；已填日期须满足：原型 ≤ 首测 ≤ 集成 ≤ 上线测试 ≤ 期望完成。';
+
+  @override
+  String get wbHomeTitle => '客户工作台';
+
+  @override
+  String get wbMyTasks => '我的待办';
+
+  @override
+  String get wbWaiting => '等待其他人';
+
+  @override
+  String get wbWaitingProvider => '等待承接者';
+
+  @override
+  String get wbWaitingAdmin => '等待后台';
+
+  @override
+  String get wbNoTasks => '当前没有需要您处理的事项。';
+
+  @override
+  String get wbNoWaiting => '当前没有等待事项。';
+
+  @override
+  String get wbLoadMore => '更多';
+
+  @override
+  String get wbPrevious => '上一页';
+
+  @override
+  String get wbProgressUnknown => '阶段进度尚未提供';
+
+  @override
+  String wbConfirmedCount(int count) {
+    return '$count/4 阶段已有效确认';
+  }
+
+  @override
+  String wbUpdated(String time) {
+    return '更新于 $time';
+  }
+
+  @override
+  String wbWaitingSince(String time) {
+    return '等待起点：$time';
+  }
+
+  @override
+  String wbResponsible(String name) {
+    return '下一步负责人：$name';
+  }
+
+  @override
+  String wbVersion(int version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get wbTimeUnknown => '时间尚未提供';
+
+  @override
+  String get wbRoleAdmin => '后台审核人员';
+
+  @override
+  String get wbRoleCustomer => '客户';
+
+  @override
+  String get wbRoleProvider => '承接者';
+
+  @override
+  String get wbRoleUnknown => '处理方待确认';
+
+  @override
+  String get wbKindUnknown => '请查看当前进展';
+
+  @override
+  String get wbStageUnknown => '阶段待确认';
+
+  @override
+  String get wbStageConfirmed => '已有效确认';
+
+  @override
+  String get wbStageUnconfirmed => '未确认';
+
+  @override
+  String get wbTargetUnknown => '查看详情';
+
+  @override
+  String get wbRequestReview => '需求待审核';
+
+  @override
+  String get wbClarification => '补充需求信息';
+
+  @override
+  String get wbPublish => '需求待发布';
+
+  @override
+  String get wbProposalConfirm => '确认合作提案';
+
+  @override
+  String get wbClaim => '确认并承接';
+
+  @override
+  String get wbAgreementConfirm => '确认合作条款';
+
+  @override
+  String get wbStageConfirm => '确认阶段成果';
+
+  @override
+  String get wbStageRevise => '修改阶段成果';
+
+  @override
+  String get wbStagePrepare => '准备阶段成果';
+
+  @override
+  String get wbChangeDecide => '确认阶段变更';
+
+  @override
+  String get wbChangeRefresh => '更新阶段变更提案';
+
+  @override
+  String get wbFinalPrepare => '准备最终交付';
+
+  @override
+  String get wbDeliveryReview => '最终交付待内部检查';
+
+  @override
+  String get wbDeliveryPublish => '最终交付待发布';
+
+  @override
+  String get wbWaitingDelivery => '等待最终交付';
+
+  @override
+  String get wbAcceptance => '确认最终验收';
+
+  @override
+  String get wbFinalRevise => '修改最终交付';
+
+  @override
+  String get wbTargetReview => '查看审核进展';
+
+  @override
+  String get wbTargetPublication => '查看发布进展';
+
+  @override
+  String get wbTargetProposal => '查看合作提案';
+
+  @override
+  String get wbTargetAgreement => '查看合作条款';
+
+  @override
+  String get wbTargetMilestone => '查看阶段成果';
+
+  @override
+  String get wbTargetChange => '查看阶段变更';
+
+  @override
+  String get wbTargetDelivery => '查看最终交付';
+
+  @override
+  String get wbTargetProject => '查看项目进度';
+
+  @override
+  String get projectOverview => '项目概览';
+
+  @override
+  String get projectNextStep => '下一步';
+
+  @override
+  String get projectWaitingDelivery => '等待最终交付';
+
+  @override
+  String get projectWaitingDeliveryBody => '最终交付开放后，可查看成果并进行整体验收。';
+
+  @override
+  String get projectRecords => '项目记录';
+
+  @override
+  String get projectLoadMore => '加载更多';
+
+  @override
+  String get projectScopeTerms => '范围与条款';
+
+  @override
+  String get projectCurrentVersion => '当前有效版本';
+
+  @override
+  String get projectHistoryVersion => '历史版本';
+
+  @override
+  String get projectFocusChanged => '该待办已更新，请核对当前项目状态。';
+
+  @override
+  String get projectBackOverview => '返回项目概览';
+
+  @override
+  String get projectCustomer => '客户';
+
+  @override
+  String get projectProvider => '承接者';
+
+  @override
+  String get projectNoNextStep => '当前没有待处理事项。';
+
+  @override
+  String get projectFocusVersionChanged => '指定版本已成为历史记录，操作请以当前有效版本为准。';
+
+  @override
+  String get timelineEmpty => '尚无可查看的项目记录。';
+
+  @override
+  String get timelineUnavailable => '项目记录暂时无法加载，请重试。';
+
+  @override
+  String get timelineRetry => '重试';
+
+  @override
+  String get timelineUnknownEvent => '项目记录已更新';
+
+  @override
+  String get timelineUnknownDecision => '决定已记录，请查看当前状态';
+
+  @override
+  String timelinePage(int first, int last, int total) {
+    return '第 $first–$last 条，共 $total 条';
+  }
+
+  @override
+  String get timelineRequestSubmitted => '客户提交需求';
+
+  @override
+  String get timelineRequestRevised => '客户修订需求';
+
+  @override
+  String get timelineReviewCompliance => '需求合规审核';
+
+  @override
+  String get timelineReviewTechnical => '需求技术整理';
+
+  @override
+  String get timelineRequestPublished => '需求已发布';
+
+  @override
+  String get timelineRequestUnpublished => '需求已撤回发布';
+
+  @override
+  String get timelineClaimProposed => '承接者提出合作条款';
+
+  @override
+  String get timelineAgreementConfirmed => '确认合作条款';
+
+  @override
+  String get timelineEngagementClaimed => '承接者确认承接';
+
+  @override
+  String get timelineEngagementRecorded => '记录已确认的合作';
+
+  @override
+  String get timelineEngagementReassigned => '项目负责人已变更';
+
+  @override
+  String get timelineAgreementRevised => '合作条款已修订';
+
+  @override
+  String get timelineStageStarted => '开始阶段';
+
+  @override
+  String get timelineStageSubmitted => '提交阶段成果';
+
+  @override
+  String get timelineStageWithdrawn => '撤回阶段成果';
+
+  @override
+  String get timelineStageConfirmed => '客户确认阶段成果';
+
+  @override
+  String get timelineStageRevisionRequested => '客户要求修改阶段成果';
+
+  @override
+  String get timelineStageReopened => '阶段已重新开启';
+
+  @override
+  String get timelineStageChangeProposed => '承接者提出阶段变更清单';
+
+  @override
+  String get timelineStageChangeDecided => '客户决定阶段变更结果';
+
+  @override
+  String get timelineScheduleRevised => '客户修改计划日期';
+
+  @override
+  String get timelineDecisionChangeApproved => '同意阶段变更';
+
+  @override
+  String get timelineDecisionChangeRejected => '拒绝阶段变更';
+
+  @override
+  String get timelineDeliverySubmitted => '提交最终交付';
+
+  @override
+  String get timelineDeliveryReviewed => '最终交付内部检查';
+
+  @override
+  String get timelineDeliveryPublished => '最终交付已向客户公开';
+
+  @override
+  String get timelineDeliveryWithdrawn => '最终交付已撤回公开';
+
+  @override
+  String get timelineAcceptanceDecided => '客户决定最终验收结果';
+
+  @override
+  String get timelineEngagementCancelled => '项目已取消';
+
+  @override
+  String get timelineDecisionApproved => '通过';
+
+  @override
+  String get timelineDecisionNeedsInfo => '需要补充信息';
+
+  @override
+  String get timelineDecisionRejected => '未通过';
+
+  @override
+  String get timelineDecisionChangesRequested => '要求修改';
+
+  @override
+  String get timelineDecisionAccepted => '验收通过';
+
+  @override
+  String get timelineDecisionRevisionRequested => '申请修改';
 }

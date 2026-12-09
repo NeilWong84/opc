@@ -132,7 +132,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get apiConsult => '運営に問い合わせ';
 
   @override
-  String get apiConsultNotice => '問い合わせでは案件の受注や協業は確定しません。合意済みの関係を運営が記録します。';
+  String get apiConsultNotice =>
+      '問い合わせでは受注や協業は確定しません。お客様が協業提案を確認した後、提案した担当者が受注を確定します。';
 
   @override
   String get apiDelivery => '納品成果';
@@ -379,6 +380,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get apiWithdrawn => '取り下げ済み';
+
+  @override
+  String get apiIntakeStopped => '受付停止';
+
+  @override
+  String apiIntakeStopReason(String reason) {
+    return '受付停止の理由：$reason';
+  }
+
+  @override
+  String get apiIntakeRestored => '受付再開';
 
   @override
   String get apiRejected => '審査で却下';
@@ -1239,6 +1251,158 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mediaSpeed => '再生速度';
 
   @override
+  String get flowDashboardTitle => '業務データと進行状況';
+
+  @override
+  String get flowResponsibilityTitle => '対応担当別の内訳';
+
+  @override
+  String get flowPipelineTitle => 'ステータス別の件数';
+
+  @override
+  String get flowPipelineTapHint => '各項目をタップすると一覧を表示します';
+
+  @override
+  String get flowFilterAll => 'すべて';
+
+  @override
+  String get flowWaitingClaim => '承接待ち';
+
+  @override
+  String get flowObjectRequest => '依頼段階';
+
+  @override
+  String get flowObjectProject => '進行案件';
+
+  @override
+  String get flowObjectProposal => '相談・提案中';
+
+  @override
+  String get flowStepIntake => '依頼受付';
+
+  @override
+  String get flowStepReviewPublish => '二重審査・公開';
+
+  @override
+  String get flowStepClaim => '承接・立項';
+
+  @override
+  String get flowStepMilestones => '4段階履行';
+
+  @override
+  String get flowStepFinalDelivery => '最終検査・納品';
+
+  @override
+  String get flowStepAcceptance => '最終検収';
+
+  @override
+  String get flowLifecycleTitle => '現在の業務プロセス';
+
+  @override
+  String get flowDualReviewTitle => '二重審査と公開状況';
+
+  @override
+  String get flowDualReviewTech => '技術要件整理';
+
+  @override
+  String get flowDualReviewCompliance => '適合性審査';
+
+  @override
+  String get flowDualReviewPublish => '案件一覧への公開';
+
+  @override
+  String get flowDualReviewApproved => '承認済み';
+
+  @override
+  String get flowDualReviewPending => '審査中';
+
+  @override
+  String get flowDualReviewPublished => '公開済み・承接待ち';
+
+  @override
+  String get flowDualReviewReadyToPublish => '二重審査通過・公開待ち';
+
+  @override
+  String get flowDualReviewNotPublished => '未公開';
+
+  @override
+  String get flowDualReviewNote => '同一の有効版で両審査を通過し、管理側が明示的に公開すると案件一覧に表示されます。';
+
+  @override
+  String get flowEditModeFull =>
+      '立項前のため、内容・日程・非公開資料を全体修正できます。再提出すると旧公開は無効になり再審査となります。';
+
+  @override
+  String get flowEditModeSchedule =>
+      '立項済みのため、希望完了日・4段階計画日・非公開資料のみ更新できます。合意済み範囲や契約期限は変更されません。';
+
+  @override
+  String flowScheduleOnTime(String plan) {
+    return '予定内提出（計画 $plan）';
+  }
+
+  @override
+  String flowScheduleLate(String plan) {
+    return '計画日超過で提出（計画 $plan）';
+  }
+
+  @override
+  String get flowScheduleConfirmNote =>
+      '顧客確認日時は個別に記録され、確認待ち時間は担当者の遅延として扱われません。';
+
+  @override
+  String flowStageConfirmedSummary(int confirmed) {
+    return '4段階中 $confirmed 段階が有効確認済み';
+  }
+
+  @override
+  String get flowProviderWorkbenchTitle => '担当者ワークベンチ';
+
+  @override
+  String get flowProviderAuthBadge => '内部認可アカウント（正式認定とは別管理）';
+
+  @override
+  String flowProviderHallCount(int count) {
+    return '公開中の承接可能案件：$count 件';
+  }
+
+  @override
+  String get flowProviderWaitingCustomer => '顧客待ち';
+
+  @override
+  String get flowProviderWaitingAdmin => '運営待ち';
+
+  @override
+  String get flowProviderHallFilterRef => '参考資料ありのみ';
+
+  @override
+  String flowProviderRefCount(int count) {
+    return '公開参考資料 $count 件';
+  }
+
+  @override
+  String get flowProviderNoActiveProjects => '現在進行中の案件はありません';
+
+  @override
+  String flowTotalCount(int count) {
+    return '計 $count 件';
+  }
+
+  @override
+  String flowCountUnit(int count) {
+    return '$count 件';
+  }
+
+  @override
+  String get apiNavProjects => '案件';
+
+  @override
+  String get apiNavMessages => 'やり取り';
+
+  @override
+  String get apiNavProfile => '個人設定';
+
+  @override
   String get homeIntro => 'ご依頼・進捗・パートナーからの連絡をまとめて確認';
 
   @override
@@ -1963,6 +2127,195 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get phaseTitle => '4段階の成果と確認';
+
+  @override
+  String get phaseEntry => '4段階の進捗を表示';
+
+  @override
+  String get phasePrototype => 'プロトタイプ納品';
+
+  @override
+  String get phaseFirstTest => '初回テスト納品';
+
+  @override
+  String get phaseIntegration => '結合版納品';
+
+  @override
+  String get phaseLaunchTest => 'リリース前テスト';
+
+  @override
+  String get phaseNotStarted => '未着手';
+
+  @override
+  String get phaseInProgress => '進行中';
+
+  @override
+  String get phasePending => '依頼者の確認待ち';
+
+  @override
+  String get phaseRevision => '修正中';
+
+  @override
+  String get phaseCompleted => '完了';
+
+  @override
+  String get phaseConfirmedCount => '段階の有効な確認済み';
+
+  @override
+  String get phaseLegacy => '既存プロジェクトは従来の納品手順を継続します。段階の開始・成果・確認履歴は補完していません。';
+
+  @override
+  String get phaseFlowHint =>
+      '準備は並行して進められます。前段階を依頼者が確認した後、次段階を正式提出できます。4段階の完了後も最終納品と全体検収が必要です。';
+
+  @override
+  String get phaseStart => '段階を開始';
+
+  @override
+  String get phaseSubmit => '段階の成果を提出';
+
+  @override
+  String get phaseConfirm => 'この版の成果を確認';
+
+  @override
+  String get phaseReturn => '修正を依頼';
+
+  @override
+  String get phaseWithdraw => '確認待ちの版を取り下げ';
+
+  @override
+  String get phaseReason => '具体的な理由・修正内容';
+
+  @override
+  String get phaseDecisionWarning =>
+      '固定版と資料をご確認ください。この確認は当該段階の完了を意味し、最終的な全体検収ではありません。';
+
+  @override
+  String get phaseVersion => '成果の版';
+
+  @override
+  String get phaseArtifactVersion => '固定成果の識別子';
+
+  @override
+  String get phaseSummary => '今回の成果・指摘への対応';
+
+  @override
+  String get phaseInstructions => '閲覧・確認手順';
+
+  @override
+  String get phaseRepository => 'ソースリポジトリのHTTPS URL（任意）';
+
+  @override
+  String get phaseCommit => '完全な固定コミットID';
+
+  @override
+  String get phaseHistory => '成果の版履歴';
+
+  @override
+  String get phaseTimeline => '実際の操作履歴';
+
+  @override
+  String get phasePlan => '提出予定日';
+
+  @override
+  String get phaseStartedAt => '実際の開始';
+
+  @override
+  String get phaseSubmittedAt => '正式提出';
+
+  @override
+  String get phaseConfirmedAt => '依頼者の確認';
+
+  @override
+  String get phaseOnTime => '予定内に提出済み。依頼者の確認日時は別途記録します';
+
+  @override
+  String get phaseUnavailable => '段階の資料を現在利用できません。対応後に再確認してください';
+
+  @override
+  String get phaseStale => '現在の合意・担当・資料が変更されています。再提出と確認が必要です';
+
+  @override
+  String get phaseFinalReady => '4段階の有効な確認が揃い、最終納品を準備できます';
+
+  @override
+  String get phaseFinalBlocked => '4段階の有効な確認が未完了のため、最終納品を提出できません';
+
+  @override
+  String get phasePreviousRequired => '前段階の依頼者確認を完了してください';
+
+  @override
+  String get phaseFilesReady => '正式提出するファイルはアップロードと安全確認の完了が必要です';
+
+  @override
+  String get phaseEventStarted => '段階を開始';
+
+  @override
+  String get phaseEventSubmitted => '成果を正式提出';
+
+  @override
+  String get phaseEventConfirmed => '依頼者が成果を確認';
+
+  @override
+  String get phaseEventReturned => '依頼者が修正を依頼';
+
+  @override
+  String get phaseEventWithdrawn => '現在の提出を取り下げ';
+
+  @override
+  String get phaseEventReopened => '変更確認により再開';
+
+  @override
+  String get phaseProvider => '担当者';
+
+  @override
+  String get phaseCustomer => '依頼者';
+
+  @override
+  String get phaseServerUnavailable => '現在のサービスでは段階記録を読み取れません。後で更新してください';
+
+  @override
+  String get phaseNoHistory => '正式な成果提出・依頼者判断はまだありません';
+
+  @override
+  String get phaseProposeChange => '工程の再開を提案';
+
+  @override
+  String get phaseAffectedStages => '影響を受ける工程';
+
+  @override
+  String get phaseChooseAffected => '開始済みの工程を選択してください。完了済みの工程を1つ以上含めてください';
+
+  @override
+  String get phaseChangeReason => '変更理由';
+
+  @override
+  String get phaseChangePending => '工程変更はお客様の確認待ちです。最終納品はまだ提出できません';
+
+  @override
+  String get phaseApproveChange => '影響範囲を確認して再開';
+
+  @override
+  String get phaseRejectChange => '今回の変更を却下';
+
+  @override
+  String get phaseChangeApproved => 'お客様が再開を承認済み';
+
+  @override
+  String get phaseChangeRejected => 'お客様が却下済み';
+
+  @override
+  String get phaseChangeSuperseded => '新しい提案に置き換え済み';
+
+  @override
+  String get phaseChangeWarning =>
+      '選択した工程のみを再開します。影響のない工程の確認は維持し、過去の成果と判断は履歴に残ります。';
+
+  @override
+  String get phaseReadOnly => '現在のプロジェクト状態では工程の成果と履歴のみ閲覧できます';
+
+  @override
   String get refTitle => '参考資料';
 
   @override
@@ -2086,4 +2439,393 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get refDownloadCancelCase => 'ダウンロード進捗と中止';
+
+  @override
+  String get requestPrototypeDate => 'プロトタイプ納品';
+
+  @override
+  String get requestFirstTestDate => '初回テスト版納品';
+
+  @override
+  String get requestIntegrationDate => '統合版納品';
+
+  @override
+  String get requestLaunchTestDate => 'リリース前テスト';
+
+  @override
+  String get requestMilestoneOptional => '任意・タップして日付を選択';
+
+  @override
+  String requestMilestoneDatePrompt(String label) {
+    return '$labelの日付を選択してください';
+  }
+
+  @override
+  String get requestMilestoneAfterCompletion => '希望完了日以前の日付を選択してください';
+
+  @override
+  String get requestMilestoneOrder =>
+      '日付の順序：プロトタイプ ≤ 初回テスト ≤ 統合版 ≤ リリース前テスト ≤ 希望完了日';
+
+  @override
+  String get requestClearDate => '日付をクリア';
+
+  @override
+  String get requestTimeline => '予定タイムライン';
+
+  @override
+  String get requestTimelineNotice => '依頼者の予定日です。実際の納品状況はプロジェクトの状態で確認できます。';
+
+  @override
+  String get requestDateUnset => '未設定';
+
+  @override
+  String get requestEdit => '依頼を編集';
+
+  @override
+  String get requestEditScheduleFiles => '日程・添付資料を編集';
+
+  @override
+  String get requestSaveChanges => '変更を保存';
+
+  @override
+  String get requestEditReviewNotice => '変更後は運営が再審査します。以前の公開と受注確認は無効になります。';
+
+  @override
+  String get requestEditLimitedNotice =>
+      '進行中は希望完了日・マイルストーン・非公開添付資料を変更できます。本文・予算・分類は維持されます。';
+
+  @override
+  String get requestMilestoneHint =>
+      '各日付は任意です。入力した日付はプロトタイプ ≤ 初回テスト ≤ 統合版 ≤ リリース前テスト ≤ 希望完了日の順に設定してください。';
+
+  @override
+  String get wbHomeTitle => 'お客様ワークスペース';
+
+  @override
+  String get wbMyTasks => '対応が必要な項目';
+
+  @override
+  String get wbWaiting => '相手の対応待ち';
+
+  @override
+  String get wbWaitingProvider => '担当者の対応待ち';
+
+  @override
+  String get wbWaitingAdmin => '運営の対応待ち';
+
+  @override
+  String get wbNoTasks => '現在、対応が必要な項目はありません。';
+
+  @override
+  String get wbNoWaiting => '現在、対応待ちの項目はありません。';
+
+  @override
+  String get wbLoadMore => 'さらに表示';
+
+  @override
+  String get wbPrevious => '前のページ';
+
+  @override
+  String get wbProgressUnknown => '段階の進捗はまだ提供されていません';
+
+  @override
+  String wbConfirmedCount(int count) {
+    return '$count/4 段階を有効に確認済み';
+  }
+
+  @override
+  String wbUpdated(String time) {
+    return '更新日時：$time';
+  }
+
+  @override
+  String wbWaitingSince(String time) {
+    return '対応待ち開始：$time';
+  }
+
+  @override
+  String wbResponsible(String name) {
+    return '次の対応者：$name';
+  }
+
+  @override
+  String wbVersion(int version) {
+    return 'バージョン $version';
+  }
+
+  @override
+  String get wbTimeUnknown => '日時はまだ提供されていません';
+
+  @override
+  String get wbRoleAdmin => '運営審査担当者';
+
+  @override
+  String get wbRoleCustomer => 'お客様';
+
+  @override
+  String get wbRoleProvider => '担当者';
+
+  @override
+  String get wbRoleUnknown => '対応者を確認中';
+
+  @override
+  String get wbKindUnknown => '現在の状況をご確認ください';
+
+  @override
+  String get wbStageUnknown => '段階を確認中';
+
+  @override
+  String get wbStageConfirmed => '有効に確認済み';
+
+  @override
+  String get wbStageUnconfirmed => '未確認';
+
+  @override
+  String get wbTargetUnknown => '詳細を確認';
+
+  @override
+  String get wbRequestReview => '依頼の審査待ち';
+
+  @override
+  String get wbClarification => '依頼の追加情報を回答';
+
+  @override
+  String get wbPublish => '依頼の公開待ち';
+
+  @override
+  String get wbProposalConfirm => '協業提案を確認';
+
+  @override
+  String get wbClaim => '確認して受注';
+
+  @override
+  String get wbAgreementConfirm => '協業条件を確認';
+
+  @override
+  String get wbStageConfirm => '段階の成果を確認';
+
+  @override
+  String get wbStageRevise => '段階の成果を修正';
+
+  @override
+  String get wbStagePrepare => '段階の成果を準備';
+
+  @override
+  String get wbChangeDecide => '段階の変更を確認';
+
+  @override
+  String get wbChangeRefresh => '段階の変更提案を更新';
+
+  @override
+  String get wbFinalPrepare => '最終納品を準備';
+
+  @override
+  String get wbDeliveryReview => '最終納品の内部確認待ち';
+
+  @override
+  String get wbDeliveryPublish => '最終納品の公開待ち';
+
+  @override
+  String get wbWaitingDelivery => '最終納品待ち';
+
+  @override
+  String get wbAcceptance => '最終検収を確認';
+
+  @override
+  String get wbFinalRevise => '最終納品を修正';
+
+  @override
+  String get wbTargetReview => '審査状況を確認';
+
+  @override
+  String get wbTargetPublication => '公開状況を確認';
+
+  @override
+  String get wbTargetProposal => '協業提案を確認';
+
+  @override
+  String get wbTargetAgreement => '協業条件を確認';
+
+  @override
+  String get wbTargetMilestone => '段階の成果を確認';
+
+  @override
+  String get wbTargetChange => '段階の変更を確認';
+
+  @override
+  String get wbTargetDelivery => '最終納品を確認';
+
+  @override
+  String get wbTargetProject => 'プロジェクトの進捗を確認';
+
+  @override
+  String get projectOverview => 'プロジェクト概要';
+
+  @override
+  String get projectNextStep => '次のステップ';
+
+  @override
+  String get projectWaitingDelivery => '最終納品をお待ちください';
+
+  @override
+  String get projectWaitingDeliveryBody => '最終納品が公開されると、成果を確認して最終検収できます。';
+
+  @override
+  String get projectRecords => 'プロジェクト履歴';
+
+  @override
+  String get projectLoadMore => 'さらに読み込む';
+
+  @override
+  String get projectScopeTerms => '範囲と条件';
+
+  @override
+  String get projectCurrentVersion => '現在有効な版';
+
+  @override
+  String get projectHistoryVersion => '過去の版';
+
+  @override
+  String get projectFocusChanged => 'このタスクは更新されました。現在のプロジェクト状況をご確認ください。';
+
+  @override
+  String get projectBackOverview => 'プロジェクト概要へ戻る';
+
+  @override
+  String get projectCustomer => '顧客';
+
+  @override
+  String get projectProvider => '担当者';
+
+  @override
+  String get projectNoNextStep => '現在対応が必要な項目はありません。';
+
+  @override
+  String get projectFocusVersionChanged => '指定の版は履歴です。操作前に現在有効な版をご確認ください。';
+
+  @override
+  String get timelineEmpty => '表示できるプロジェクト履歴はまだありません。';
+
+  @override
+  String get timelineUnavailable => 'プロジェクト履歴を読み込めません。もう一度お試しください。';
+
+  @override
+  String get timelineRetry => '再試行';
+
+  @override
+  String get timelineUnknownEvent => 'プロジェクト履歴が更新されました';
+
+  @override
+  String get timelineUnknownDecision => '決定が記録されました。現在の状態をご確認ください';
+
+  @override
+  String timelinePage(int first, int last, int total) {
+    return '$total 件中 $first–$last 件';
+  }
+
+  @override
+  String get timelineRequestSubmitted => 'お客様が依頼を提出';
+
+  @override
+  String get timelineRequestRevised => 'お客様が依頼を修正';
+
+  @override
+  String get timelineReviewCompliance => '依頼のコンプライアンス審査';
+
+  @override
+  String get timelineReviewTechnical => '依頼の技術整理';
+
+  @override
+  String get timelineRequestPublished => '依頼を公開';
+
+  @override
+  String get timelineRequestUnpublished => '依頼の公開を取り下げ';
+
+  @override
+  String get timelineClaimProposed => '担当者が協業条件を提案';
+
+  @override
+  String get timelineAgreementConfirmed => '協業条件を確認';
+
+  @override
+  String get timelineEngagementClaimed => '担当者が受注を確定';
+
+  @override
+  String get timelineEngagementRecorded => '合意済みの協業を記録';
+
+  @override
+  String get timelineEngagementReassigned => 'プロジェクト担当者を変更';
+
+  @override
+  String get timelineAgreementRevised => '協業条件を改訂';
+
+  @override
+  String get timelineStageStarted => '段階を開始';
+
+  @override
+  String get timelineStageSubmitted => '段階の成果を提出';
+
+  @override
+  String get timelineStageWithdrawn => '段階の成果を取り下げ';
+
+  @override
+  String get timelineStageConfirmed => 'お客様が段階の成果を確認';
+
+  @override
+  String get timelineStageRevisionRequested => 'お客様が段階の成果の修正を依頼';
+
+  @override
+  String get timelineStageReopened => '段階を再開';
+
+  @override
+  String get timelineStageChangeProposed => '担当者が段階の変更一覧を提案';
+
+  @override
+  String get timelineStageChangeDecided => 'お客様が段階の変更結果を決定';
+
+  @override
+  String get timelineScheduleRevised => 'お客様が計画日を変更';
+
+  @override
+  String get timelineDecisionChangeApproved => '段階の変更に同意';
+
+  @override
+  String get timelineDecisionChangeRejected => '段階の変更を拒否';
+
+  @override
+  String get timelineDeliverySubmitted => '最終納品を提出';
+
+  @override
+  String get timelineDeliveryReviewed => '最終納品の内部確認';
+
+  @override
+  String get timelineDeliveryPublished => '最終納品をお客様に公開';
+
+  @override
+  String get timelineDeliveryWithdrawn => '最終納品の公開を取り下げ';
+
+  @override
+  String get timelineAcceptanceDecided => 'お客様が最終検収の結果を決定';
+
+  @override
+  String get timelineEngagementCancelled => 'プロジェクトを中止';
+
+  @override
+  String get timelineDecisionApproved => '承認';
+
+  @override
+  String get timelineDecisionNeedsInfo => '追加情報が必要';
+
+  @override
+  String get timelineDecisionRejected => '不承認';
+
+  @override
+  String get timelineDecisionChangesRequested => '修正が必要';
+
+  @override
+  String get timelineDecisionAccepted => '検収済み';
+
+  @override
+  String get timelineDecisionRevisionRequested => '修正を依頼';
 }
